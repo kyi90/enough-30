@@ -164,6 +164,19 @@ p{font-size:15px;line-height:1.8}
 .art.entry .mshadow{top:111px}
 .art.entry .star{font-size:26px;right:calc(50% - 95px);top:24px}
 .art.result{--k:.9}
+/* main page: a cover with the service name and one button, no question on it */
+.cover{text-align:center;padding-top:4px}
+.cover>.pill{background:#fff;font-size:12px}
+.art.front{--k:.9;margin:14px 0 2px}
+.art.front .bubble.a{left:2px}
+.art.front .bubble.b{right:2px}
+.cover-title{font-size:41px;line-height:1.2;letter-spacing:-2.2px;margin-top:4px}
+.cover-title em{font-style:normal;color:var(--purple)}
+.cover-sub{font-size:15px;line-height:1.75;color:var(--muted);margin-top:13px;text-wrap:balance}
+.cover .badge-row{justify-content:center;margin-top:18px}
+.cover .tiny{margin-top:16px}
+.cover .text-btn{font-size:13px;margin-top:6px}
+@media (max-height:700px){.art.front{--k:.72;margin:8px 0 0}.cover-title{font-size:34px}.cover-sub{margin-top:9px}.cover .badge-row{margin-top:13px}.cover .tiny{margin-top:10px}}
 .art.home{--k:.62;height:110px;margin:14px 0 2px}
 .art.home .orbit{display:none}
 .art.home .drift{left:54px;top:6px}
@@ -232,6 +245,7 @@ footer{font-size:12px;line-height:1.8;color:var(--muted);text-align:center;margi
   h1{font-size:28px}
   .question{font-size:24px}
   .entry-question{font-size:24px}
+  .cover-title{font-size:36px}
   .options.scale .option{font-size:14px;padding:13px 10px;gap:8px}
 }
 @media (prefers-reduced-motion: reduce){
@@ -377,7 +391,7 @@ var WEEKPILL='<span class="pill">1주차</span>';
 var QUIT='<button class="hbtn" data-act="quit">나가기</button>';
 
 /* ---------- onboarding: condition check in the one-question-per-screen format ---------- */
-function freshOb(){return {view:"check",q:0,who:[null,null,null,null,null],slot:null,seen:false,started:false,lock:false};}
+function freshOb(){return {view:"check",q:0,who:[null,null,null,null,null],slot:null,seen:false,started:false};}
 var ob=freshOb();
 function whoScore(){return ob.who.reduce(function(a,b){return a+(b||0);},0)*4;}
 function scaleOptions(i,cls){
@@ -386,44 +400,58 @@ function scaleOptions(i,cls){
   return h+'</div>';
 }
 function pbar(n,of){return '<div class="progress" role="progressbar" aria-label="진행" aria-valuemin="0" aria-valuemax="'+of+'" aria-valuenow="'+n+'"><div style="width:'+(n/of*100)+'%"></div></div>';}
-/* The site always opens here. Before the check it is the first question, afterwards it is today's stop. */
+/* The site always opens on this cover: the service name and one button. Questions only come after the button. */
 function mainPage(){
   se=null;
-  if(S.onboarded)return hub();
-  ob.view="check";ob.q=0;onboard();
+  var on=S.onboarded, st=on?state():null, pending=on&&!st.finished&&!st.doneToday&&!st.restToday;
+  var bubA="", bubB, sub, pills, dock;
+  if(!on){
+    bubA="더 잘해야 하는데…";bubB="이 정도면 충분해요";
+    sub="완벽하지 않아도 칸은 채워져요.<br>하루 한 칸, 1분만 해도 채운 날이에요.";
+    pills=["1주차 7칸 무료","하루 1분부터","빠진 날은 쉼 카드로"];
+    dock='<button class="primary" data-act="go">'+(ob.started?"이어서 하기":"시작하기")+'</button><p class="tiny">컨디션 체크 5문항부터 · 약 1분 · 결과 무료</p>';
+  }else{
+    pills=["채운 날 "+doneCount()+"일","쉼 카드 "+st.restLeft+"장"];
+    if(S.slot&&SLOTWHEN[S.slot])pills.push(SLOTWHEN[S.slot]);
+    if(pending){
+      bubB=st.gap>=2?"다시 와줘서 반가워요":"오늘의 칸이 기다려요";
+      sub="오늘은 "+st.next+"번째 칸,<br>"+DAYS[st.next].title+" 차례예요.";
+      dock='<button class="primary" data-act="hub">'+st.next+'번째 칸 이어서 하기</button><button class="text-btn" data-act="path">7일 길 전체 보기</button>';
+    }else{
+      bubB=st.finished?"일곱 칸을 다 채웠어요":"오늘은 이걸로 충분해요";
+      sub=st.finished?"1주차 일곱 칸을 모두 채웠어요.<br>채운 기록을 돌아봐요.":(st.doneToday?"오늘 칸은 채웠어요.":"오늘은 쉬는 날이에요.")+(st.next<=7?"<br>내일 "+st.next+"번째 칸이 열려요.":"");
+      dock='<button class="primary" data-act="path">'+(st.finished?"7일 미니 리포트 보기":"7일 길 보기")+'</button>';
+    }
+  }
+  show('<section class="cover"><span class="pill">하루 한 칸 · 30일 웰니스 프로그램</span>'+
+    art({cls:"front",tap:true,a:bubA,b:bubB,lime:true,happy:on&&!pending})+
+    '<h1 class="cover-title">충분히 괜찮은<br><em>30일</em></h1><p class="cover-sub">'+sub+'</p>'+
+    '<div class="badge-row">'+pills.map(function(x){return '<span class="pill">'+x+'</span>';}).join("")+'</div>'+
+    (on?'<p class="tiny"><button class="text-btn" data-act="restart">처음부터 다시 하기</button></p>':'<p class="tiny">가입 없이 바로 시작 · 의료 서비스가 아니에요</p>')+'</section>',
+    {key:"main",tools:WEEKPILL,dock:dock});
 }
 function onboard(){
   if(ob.view==="result")return result();
   if(ob.view==="slot")return slotQ();
   var i=ob.q, has=ob.who[i]!==null;
-  if(i===0){
-    show('<div class="entry-label"><span>나의 요즘 컨디션 체크</span><span>1 / 5</span></div>'+art({cls:"entry",tap:true})+
-      '<h1 class="entry-question">지난 2주 동안,<br>'+WHO[0]+'</h1><p class="entry-invite">얼마나 자주 그랬나요?</p>'+scaleOptions(0,"entry-options")+
-      '<div class="entry-footer"><p class="entry-help" role="status">'+(has?"고른 답으로 2번 질문에 이어가요.":"답을 고르면 바로 시작해요.")+'</p><div class="entry-meta">5문항 · 약 1분 · 결과 무료</div><p class="tiny">하루 한 칸 웰니스 프로그램 · 가입 없이 · 의료 서비스가 아니에요</p></div>',
-      {key:"main",tools:WEEKPILL});
-    return;
-  }
   show('<div class="qtop"><button class="back" data-act="who-back">이전</button><span>'+(i+1)+' / 5</span></div>'+pbar(i+1,5)+
     '<p class="eyebrow">지난 2주 동안</p><h2 class="question">'+WHO[i]+'</h2><p class="sub">얼마나 자주 그랬나요?</p>'+scaleOptions(i)+
     buddy(has?"좋아요. 다음으로 넘어가요.":"천천히 골라도 괜찮아요.",has)+'<p class="tiny qhint">딱 맞는 답이 없다면, 더 가까운 쪽으로.</p>',
     {key:"q"+i,tools:WEEKPILL,dock:'<button class="primary" data-act="who-next" '+(has?'':'disabled')+'>'+(i<4?'다음 질문':'내 결과 보기')+'</button>'});
 }
+/* today's stop: reached from the cover's button, picks how to fill it */
 function hub(){
-  var st=state(), pending=!st.finished&&!st.doneToday&&!st.restToday, D=DAYS[Math.min(7,st.next)], h='';
-  h+='<div class="entry-label"><span>1주차 · 멈추기</span><span>'+(pending?st.next:doneCount())+' / 7</span></div>'+art({cls:"entry",tap:true,happy:!pending});
-  if(pending){
-    h+='<h1 class="entry-question">'+st.next+'번째 칸,<br>'+D.title+'</h1><p class="entry-invite">'+(st.gap>=2?"다시 와줘서 반가워요. 오늘은 어떻게 채울까요?":"오늘은 어떻게 채울까요?")+'</p><div class="options entry-options">'+
-      option("begin","base",'<b>기본 · 약 '+(D.breath.sec===180?6:8)+'분</b><small>'+D.breath.name+' '+(D.breath.sec/60)+'분과 '+D.sub+'</small>',false,"A")+
-      option("begin","min",'<b>최소 · 1분</b><small>길게 내쉬는 호흡 3번과 한 줄. 이것만 해도 채운 날이에요.</small>',false,"B")+
-      (st.restLeft>0?option("rest","",'<b>오늘은 쉬어 가기</b><small>쉼 카드 '+st.restLeft+'장 남음. 쉬는 것도 프로그램의 일부예요.</small>',false,"C"):'')+'</div>';
-  }else{
-    h+='<h1 class="entry-question">'+(st.finished?"1주차를<br>다 채웠어요":st.doneToday?"오늘 칸은<br>채웠어요":"오늘은<br>쉬는 날이에요")+'</h1><p class="entry-invite">'+(st.finished?"일곱 칸을 채운 기록을 돌아봐요.":(st.next<=7?'내일 '+st.next+'번째 칸이 열려요. ':'')+"오늘은 이걸로 충분해요.")+'</p><div class="options entry-options">'+
-      option("path","",st.finished?'<b>7일 미니 리포트 보기</b><small>일곱 칸의 기록을 한눈에 봐요.</small>':'<b>7일 길 보기</b><small>지금까지 채운 칸과 남은 칸을 봐요.</small>',false,"›")+'</div>';
-  }
-  h+='<div class="entry-footer"><p class="entry-help'+(toast?' on':'')+'" role="status">'+esc(toast||(pending?"고르면 바로 시작해요.":""))+'</p><div class="entry-meta">채운 날 '+doneCount()+'일 · 이번 주 쉼 카드 '+st.restLeft+'장</div>'+
-    (S.slot&&SLOTWHEN[S.slot]?'<p class="tiny">'+SLOTWHEN[S.slot]+' 하기로 했어요</p>':'')+'<div class="button-row">'+(pending?'<button class="text-btn" data-act="path">7일 길 전체 보기</button>':'')+'<button class="text-btn" data-act="restart">처음부터 다시 하기</button></div></div>';
-  toast="";
-  show(h,{key:"main",tools:WEEKPILL});
+  var st=state(), D=DAYS[Math.min(7,st.next)];
+  if(st.finished||st.doneToday||st.restToday)return pathPage();
+  se=null;
+  show('<div class="qtop"><button class="back" data-act="main">메인으로</button><span>'+st.next+' / 7</span></div>'+art({cls:"entry",tap:true})+
+    '<h1 class="entry-question">'+st.next+'번째 칸,<br>'+D.title+'</h1><p class="entry-invite">'+(st.gap>=2?"다시 와줘서 반가워요. 오늘은 어떻게 채울까요?":"오늘은 어떻게 채울까요?")+'</p><div class="options entry-options">'+
+    option("begin","base",'<b>기본 · 약 '+(D.breath.sec===180?6:8)+'분</b><small>'+D.breath.name+' '+(D.breath.sec/60)+'분과 '+D.sub+'</small>',false,"A")+
+    option("begin","min",'<b>최소 · 1분</b><small>길게 내쉬는 호흡 3번과 한 줄. 이것만 해도 채운 날이에요.</small>',false,"B")+
+    (st.restLeft>0?option("rest","",'<b>오늘은 쉬어 가기</b><small>쉼 카드 '+st.restLeft+'장 남음. 쉬는 것도 프로그램의 일부예요.</small>',false,"C"):'')+'</div>'+
+    '<div class="entry-footer"><p class="entry-help">고르면 바로 시작해요.</p><div class="entry-meta">채운 날 '+doneCount()+'일 · 이번 주 쉼 카드 '+st.restLeft+'장</div>'+
+    '<div class="button-row"><button class="text-btn" data-act="path">7일 길 전체 보기</button></div></div>',
+    {key:"hub",tools:WEEKPILL});
 }
 function result(){
   var sc=whoScore(), B=BANDS[sc>50?"hi":sc>28?"mid":"low"];
@@ -470,7 +498,7 @@ function pathPage(){
   var dock='';
   if(st.finished){h+=report();}
   else if(!st.doneToday&&!st.restToday){
-    dock='<button class="primary" data-act="main">'+st.next+'번째 칸 채우러 가기</button>';
+    dock='<button class="primary" data-act="hub">'+st.next+'번째 칸 채우러 가기</button>';
   }else{h+='<p class="note">내일 '+(st.next<=7?st.next+'번째 칸이':'')+' 열려요. 오늘은 이걸로 충분해요.</p>';}
   h+='<div class="section"><h3>1주차 길</h3><div class="path">';
   for(var k=1;k<=7;k++){
@@ -576,17 +604,11 @@ root.addEventListener("click",function(e){
   else if(a==="restart"){restartPage();}
   else if(a==="motion"){motionOn=!motionOn;try{localStorage.setItem(MKEY,motionOn?"on":"off");}catch(e2){}root.classList.toggle("motion-off",!motionOn);b.setAttribute("aria-pressed",String(motionOn));b.textContent="움직임 "+(motionOn?"ON":"OFF");}
   else if(a==="greet"){var ar=b.closest(".art");if(ar&&motionOn){ar.classList.remove("is-greeting");void ar.offsetWidth;ar.classList.add("is-greeting");setTimeout(function(){ar.classList.remove("is-greeting");},850);}}
-  else if(a==="who"){
-    if(ob.lock)return;
-    ob.who[+b.dataset.i]=+v;
-    if(ob.q!==0){onboard();return;}
-    /* main page: the answer itself starts the check */
-    if(!ob.started){ob.started=true;track("onboarding_start");}
-    onboard();ob.lock=true;
-    setTimeout(function(){ob.lock=false;if(!S.onboarded&&ob.view==="check"&&ob.q===0){track("who5_step",{q:1});ob.q=1;onboard();}},320);
-  }
+  else if(a==="go"){if(!ob.started){ob.started=true;track("onboarding_start");}onboard();}
+  else if(a==="hub"){hub();}
+  else if(a==="who"){ob.who[+b.dataset.i]=+v;onboard();}
   else if(a==="who-next"){if(ob.who[ob.q]===null)return;track("who5_step",{q:ob.q+1});if(ob.q<4){ob.q++;}else{track("who5_complete");ob.view="result";}onboard();}
-  else if(a==="who-back"){if(ob.q>0)ob.q--;onboard();}
+  else if(a==="who-back"){if(ob.q>0){ob.q--;onboard();}else mainPage();}
   else if(a==="result-next"){track("result_cta_click");ob.view="slot";onboard();}
   else if(a==="retake"){track("who5_retake");ob=freshOb();ob.started=true;onboard();}
   else if(a==="share"){
@@ -598,9 +620,9 @@ root.addEventListener("click",function(e){
   }
   else if(a==="slot"){ob.slot=v;onboard();}
   else if(a==="slot-back"){ob.view="result";onboard();}
-  else if(a==="ob-done"){if(!ob.slot)return;S.onboarded=true;S.who5=whoScore();S.slot=ob.slot;S.start=dstr(today());save();track("onboarding_complete",{slot:S.slot});mainPage();}
+  else if(a==="ob-done"){if(!ob.slot)return;S.onboarded=true;S.who5=whoScore();S.slot=ob.slot;S.start=dstr(today());save();track("onboarding_complete",{slot:S.slot});hub();}
   else if(a==="begin"){var st=state();if(st.doneToday||st.restToday||st.finished)return;track("day_start",{day:st.next});if(st.gap>=2)track("return_after_gap",{gap_days:st.gap,day:st.next});track("mode_select",{day:st.next,mode:v});se={day:st.next,step:"mood",mode:v,f:{},basics:{breathe:true}};session();}
-  else if(a==="rest"){var s2=state();if(s2.restLeft>0&&!s2.doneToday&&!s2.restToday){S.rest.push(s2.t);save();track("rest_card_used",{next_day:s2.next,cards_left:s2.restLeft-1});toast="쉼 카드를 썼어요.";}mainPage();}
+  else if(a==="rest"){var s2=state();if(s2.restLeft>0&&!s2.doneToday&&!s2.restToday){S.rest.push(s2.t);save();track("rest_card_used",{next_day:s2.next,cards_left:s2.restLeft-1});toast="쉼 카드를 썼어요.";}pathPage();}
   else if(a==="mood"){se.mood=+v;session();}
   else if(a==="energy"){se.energy=+v;session();}
   else if(a==="breathe"){breathe();}
@@ -608,8 +630,8 @@ root.addEventListener("click",function(e){
   else if(a==="basic"){se.basics[v]=!se.basics[v];session();}
   else if(a==="reslot"){S.slot=v;save();session();}
   else if(a==="next"){collect();var arr=stepsOf(se.mode);var p={day:se.day,mode:se.mode,step:se.step};if(se.step==="breath")p.finished_timer=!!se.breathDone;track("step_complete",p);se.step=arr[arr.indexOf(se.step)+1];session();}
-  else if(a==="prev"){collect();var ar2=stepsOf(se.mode),ix=ar2.indexOf(se.step);if(ix>0){se.step=ar2[ix-1];session();}else{track("session_quit",{day:se.day,mode:se.mode,step:se.step});mainPage();}}
-  else if(a==="quit"){if(se)track("session_quit",{day:se.day,mode:se.mode,step:se.step});mainPage();}
+  else if(a==="prev"){collect();var ar2=stepsOf(se.mode),ix=ar2.indexOf(se.step);if(ix>0){se.step=ar2[ix-1];session();}else{track("session_quit",{day:se.day,mode:se.mode,step:se.step});hub();}}
+  else if(a==="quit"){if(se)track("session_quit",{day:se.day,mode:se.mode,step:se.step});if(S.onboarded)hub();else mainPage();}
   else if(a==="finish"){
     S.days[se.day]={date:dstr(today()),mode:se.mode,mood:se.mood,energy:se.energy,fields:se.f,basics:se.mode==="min"?{breathe:true}:se.basics};
     save();track("day_complete",{day:se.day,mode:se.mode,days_since_start:diff(S.start,dstr(today()))});if(se.day===7)track("week1_complete",{span_days:diff(S.start,dstr(today()))+1});toast=se.day+"번째 칸을 채웠어요.";se=null;pathPage();
