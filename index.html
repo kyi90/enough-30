@@ -3,99 +3,231 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f4f1fb">
 <title>충분히 괜찮은 30일 1주차</title>
-<meta name="claude:search" content="충분히 괜찮은 30일 프로그램의 1주차 시제품 웹앱. 웰빙 지수 체크로 시작해 일곱 칸짜리 길을 하루 한 칸씩 채운다. 각 칸은 체크인, 숨 고르기 호흡 타이머, 머리 비우기 글쓰기, 기본 네 가지 체크, 마무리로 이어지며 1분 최소 모드와 쉼 카드가 있다. 모바일 화면 크기의 차분한 청록색 웰니스 습관 앱.">
+<meta name="description" content="5문항 컨디션 체크로 시작해 하루 한 칸씩 채우는 7일 웰니스 길. 가입 없이 무료로 해볼 수 있어요.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="충분히 괜찮은 30일">
+<meta property="og:description" content="5문항 컨디션 체크, 1분이면 돼요. 결과는 무료예요.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+/* Look and question format follow the sister test "사이의 온도": lavender page, purple accent,
+   white option cards, a blob mascot, one question per screen with a docked primary button. */
 :root{
-  /* layout: one phone-width column, a winding path of 7 stops as the home screen */
-  --bg:#eef3f1; --surface:#ffffff; --ink:#1e2b2c; --muted:#5d6e6d; --line:#d3dedb;
-  --accent:#2c6e68; --accent-soft:#d9ebe6; --rest:#a86f17; --rest-soft:#f6e9d2; --on-accent:#ffffff;
-  --display:"Gowun Batang","Noto Serif KR",serif;
-  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
-}
-@media (prefers-color-scheme: dark){
-  :root:not([data-theme="light"]){
-    --bg:#141c1c; --surface:#1d2827; --ink:#e6efed; --muted:#9bb0ad; --line:#2f3f3d;
-    --accent:#7cc5bb; --accent-soft:#24403c; --rest:#e0ad5c; --rest-soft:#3d3220; --on-accent:#0f1a19;
-    color-scheme:dark;
-  }
-}
-:root[data-theme="dark"]{
-  --bg:#141c1c; --surface:#1d2827; --ink:#e6efed; --muted:#9bb0ad; --line:#2f3f3d;
-  --accent:#7cc5bb; --accent-soft:#24403c; --rest:#e0ad5c; --rest-soft:#3d3220; --on-accent:#0f1a19;
-  color-scheme:dark;
+  --bg:#f4f1fb; --page:#e8e3f0; --ink:#262238; --purple:#6d4bd1; --deep:#48336f;
+  --muted:#746d86; --line:#e5dfef; --lime:#e5efb5; --lilac:#eae3fb; --soft:#ebe6f3; --k:1;
+  --check:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
 }
 *{box-sizing:border-box}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.6}
-#app{max-width:440px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:16px}
-h1,h2{font-family:var(--display);font-weight:700;line-height:1.35;margin:0;text-wrap:balance}
-h1{font-size:26px} h2{font-size:21px}
-p{margin:0}
-.muted{color:var(--muted);font-size:14px}
-.small{font-size:13px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.between{justify-content:space-between}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.btn{background:var(--accent);color:var(--on-accent);border:0;border-radius:12px;padding:14px 18px;font-weight:600;width:100%}
-.btn[disabled]{opacity:.4;cursor:not-allowed}
-.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
-.btn.rest{background:var(--rest-soft);color:var(--rest);border:1px solid var(--rest)}
-.linkbtn{background:none;border:0;color:var(--muted);text-decoration:underline;padding:6px 0;font-size:14px}
-.chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-size:14px}
-.chip[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
-.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:12px 14px}
-.opt[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
-.opt b{display:block}
-textarea,input[type=text],input[type=time]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
-textarea{min-height:96px;resize:vertical}
-label{font-weight:500;font-size:15px}
-.field{display:flex;flex-direction:column;gap:6px}
-.eyebrow{font-size:13px;color:var(--accent);font-weight:600}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.stat b{font-family:var(--display);font-size:24px;display:block;font-variant-numeric:tabular-nums}
-.strip{display:flex;gap:6px;flex-wrap:wrap}
-.dot{width:26px;height:26px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;font-size:11px;color:var(--muted)}
-.dot.done{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.dot.rest{background:var(--rest-soft);border-color:var(--rest);color:var(--rest)}
-.path{display:flex;flex-direction:column;gap:14px;padding:8px 0}
+[hidden]{display:none!important}
+html{color-scheme:light}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:16px;line-height:1.7;word-break:keep-all;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit}
+button{cursor:pointer;color:inherit;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:disabled{opacity:.4;cursor:not-allowed}
+button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #9678eb;outline-offset:3px}
+h1,h2,h3,p{margin:0}
+
+/* shell */
+.app{max-width:480px;margin:auto;min-height:100dvh;background:var(--bg);display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 24px 12px;min-height:66px}
+.wordmark{font-size:17px;font-weight:800;letter-spacing:-.8px;white-space:nowrap}
+.spark{color:var(--purple);font-size:24px;margin-left:5px;vertical-align:middle;line-height:1}
+.tools{display:flex;gap:8px;align-items:center}
+.hbtn{font-size:12px;border:1px solid #d6cde8;border-radius:30px;padding:5px 11px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;border-radius:50px;background:var(--lilac);color:#6348ad;padding:6px 12px;font-size:13px;font-weight:600;line-height:1.5}
+main{flex:1;padding:8px 24px 36px}
+main.enter{animation:enter .3s ease}
+.dock{position:sticky;bottom:0;padding:18px 24px max(20px,env(safe-area-inset-bottom));background:linear-gradient(0deg,var(--bg) 82%,rgba(244,241,251,0));z-index:8;display:grid;gap:6px}
+.dock .tiny{text-align:center}
+.dock .text-btn{justify-self:center}
+
+/* type */
+h1{font-size:31px;line-height:1.36;letter-spacing:-1.5px;font-weight:800;text-wrap:balance}
+h2{font-size:25px;line-height:1.45;letter-spacing:-1px;font-weight:800;text-wrap:balance}
+h3{font-size:19px;line-height:1.55;letter-spacing:-.5px;font-weight:700}
+p{font-size:15px;line-height:1.8}
+.center{text-align:center}
+.eyebrow{font-size:12px;letter-spacing:1.2px;font-weight:700;color:var(--purple);margin-bottom:12px}
+.sub{color:var(--muted);margin-top:10px}
+.muted{color:var(--muted)}
+.tiny{font-size:12px;line-height:1.8;color:var(--muted)}
+.meta{font-size:13px;font-weight:600;color:#655773}
+
+/* buttons */
+.primary{width:100%;background:var(--purple);color:#fff;padding:17px;border-radius:17px;font-weight:700;font-size:17px;box-shadow:0 8px 18px rgba(109,75,209,.14)}
+.ghost{width:100%;background:#fff;color:var(--purple);padding:16px;border-radius:17px;font-weight:700;font-size:16px;border:1.5px solid #d9cdf3}
+.text-btn{padding:8px 0;color:var(--muted);font-size:14px;text-decoration:underline;text-underline-offset:4px}
+
+/* question format */
+.qtop{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 12px;font-size:14px;color:var(--muted);min-height:29px}
+.qtop .qlabel{font-size:13px;font-weight:600;color:#7b6a93}
+.back{padding:4px 0;font-size:14px;color:var(--muted)}
+.progress{height:5px;background:#e3dceb;border-radius:10px;margin-bottom:32px;overflow:hidden}
+.progress div{height:100%;background:var(--purple);border-radius:10px}
+.question{font-size:27px;line-height:1.5;letter-spacing:-1px;font-weight:800}
+.options{display:grid;gap:10px;margin-top:24px}
+.options.scale{grid-template-columns:1fr 1fr;gap:9px}
+.options.tight .option{padding:13px 16px}
+.option{background:#fff;text-align:left;border:1.5px solid #e6dfef;border-radius:18px;padding:15px 17px;font-size:16px;line-height:1.6;display:flex;gap:13px;align-items:flex-start;width:100%;transition:transform .1s,background-color .15s,border-color .15s,box-shadow .15s}
+.options.scale .option{padding:14px 13px;gap:10px;font-size:15px;align-items:center}
+.option:active{transform:scale(.975);background:#e8dff9}
+.option[aria-pressed="true"]{background:#e9dfff;border-color:#7751cf;box-shadow:0 4px 18px rgba(120,82,203,.125)}
+.letter{border:1px solid var(--line);width:25px;height:25px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;font-size:12px;line-height:1;margin-top:1px;background:#fff}
+.options.scale .letter{margin-top:0}
+.option[aria-pressed="true"] .letter{background:var(--purple) var(--check) center/15px 15px no-repeat;border-color:var(--purple);font-size:0}
+.otext{min-width:0}
+.option[aria-pressed="true"] .otext{font-weight:600}
+.otext b{display:block;font-weight:700}
+.otext small{display:block;font-size:13px;line-height:1.65;color:var(--muted);font-weight:400;margin-top:2px}
+.buddy{display:flex;gap:12px;align-items:center;margin-top:22px;color:#82758f;font-size:12px;line-height:1.7;min-height:37px}
+.buddy.on{color:var(--purple)}
+.buddy-orb{position:relative;flex-shrink:0;width:32px;height:35px;background:#c5b2e7;border:1px solid #8972a9;border-radius:55% 55% 44% 44%;animation:sway 4s ease-in-out infinite}
+.buddy-orb i{position:absolute;top:12px;left:9px;width:3px;height:4px;background:#594573;border-radius:50%}
+.buddy-orb i+i{left:19px}
+.buddy-orb b{position:absolute;top:21px;left:12px;width:9px;height:4px;border-bottom:1px solid #594573;border-radius:0 0 50% 50%}
+.qhint{margin-top:10px;text-align:center}
+.entry-footer{text-align:center;margin-top:20px;display:grid;gap:2px}
+
+/* cards and result format */
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:18px}
+.card-label{font-size:12px;letter-spacing:1px;color:var(--purple);font-weight:700;margin-bottom:12px}
+.quote{font-size:21px;line-height:1.6;font-weight:700;letter-spacing:-.6px}
+.bodycopy{font-size:15px;line-height:1.85;color:#696175;margin-top:13px}
+.section{margin-top:32px}
+.checklist{padding:0;list-style:none;display:grid;gap:10px;margin:12px 0 0}
+.checklist li{font-size:15px;line-height:1.7;display:flex;gap:10px}
+.checklist li::before{content:"✳";color:var(--purple);flex:none}
+.checklist li em{font-style:normal;color:var(--muted);margin-left:auto;white-space:nowrap;padding-left:8px;font-size:14px}
+.checklist li.low em{color:var(--purple);font-weight:600}
+.tag{display:inline-block;font-size:12px;color:#64723c;background:#eef3df;padding:4px 8px;border-radius:6px;font-weight:600;margin-bottom:10px}
+.script{background:#f6f2fb;border-radius:12px;padding:14px 16px;margin-top:14px;font-size:14px;line-height:1.8;color:#5b5170}
+.note{padding:15px 16px;background:var(--soft);border-radius:15px;font-size:13px;line-height:1.8;color:#766c87;margin-top:16px}
+.teaser{background:#e9e0fa;border-radius:22px;padding:23px;margin-top:28px}
+.teaser h3{margin:6px 0 10px}
+.teaser p{font-size:14px;color:#6c5d83}
+.badge-row{display:flex;gap:7px;flex-wrap:wrap;margin:16px 0 0}
+.badge-row .pill{background:#fff;font-size:12px}
+.button-row{display:flex;gap:18px;justify-content:center;margin-top:18px}
+.help{background:#eef3df;border:1px solid #d7e2b4;border-radius:15px;padding:15px 16px;font-size:14px;line-height:1.8;color:#47522a;margin-top:16px}
+.result-intro{padding-top:8px}
+.result-intro h1{margin-top:14px}
+
+/* mascot */
+.art{position:relative;height:calc(200px*var(--k));margin:10px 0 6px;isolation:isolate}
+.orbit{position:absolute;left:50%;top:calc(4px*var(--k));width:calc(190px*var(--k));height:calc(190px*var(--k));margin-left:calc(-95px*var(--k));border:1px solid #d9cfee;border-radius:50%}
+.orbit::after{content:"";position:absolute;inset:calc(22px*var(--k));border:1px dashed #d9cfee;border-radius:50%}
+.drift{position:absolute;left:50%;top:calc(34px*var(--k));margin-left:calc(-58px*var(--k));z-index:2;animation:float 4.6s ease-in-out infinite}
+.blob{position:relative;display:block;width:calc(116px*var(--k));height:calc(130px*var(--k));background:#b9a5e8;border:max(1px,calc(2px*var(--k))) solid var(--deep);border-radius:55% 55% 43% 43%;transform:rotate(-9deg);box-shadow:inset calc(-13px*var(--k)) calc(-10px*var(--k)) 0 #a58bcf}
+.face{position:absolute;inset:0}
+.eyes{position:absolute;display:flex;gap:calc(24px*var(--k));left:calc(31px*var(--k));top:calc(44px*var(--k));height:calc(10px*var(--k));align-items:center}
+.eyes i{display:block;width:calc(6px*var(--k));height:calc(8px*var(--k));border-radius:50%;background:var(--deep);animation:blink 5.8s infinite}
+.mouth{position:absolute;left:calc(45px*var(--k));top:calc(75px*var(--k));width:calc(22px*var(--k));height:calc(11px*var(--k));border-bottom:max(1px,calc(2px*var(--k))) solid var(--deep);border-radius:0 0 50% 50%}
+.cheek{position:absolute;top:calc(64px*var(--k));left:calc(20px*var(--k));width:calc(16px*var(--k));height:calc(8px*var(--k));border-radius:50%;background:#e0b9e5;box-shadow:calc(61px*var(--k)) 0 0 #e0b9e5}
+.blob.happy .eyes i{height:calc(5px*var(--k));border-radius:9px 9px 0 0;background:transparent;border-top:max(2px,calc(3px*var(--k))) solid var(--deep);animation:none}
+.blob.happy .mouth{height:calc(14px*var(--k))}
+.mshadow{position:absolute;top:calc(172px*var(--k));left:50%;margin-left:calc(-44px*var(--k));width:calc(88px*var(--k));height:calc(12px*var(--k));border-radius:50%;background:rgba(163,139,185,.16);filter:blur(2px);animation:shadow 4.6s ease-in-out infinite}
+.bubble{position:absolute;background:#fff;padding:9px 13px;border-radius:15px;font-size:13px;font-weight:600;line-height:1.5;box-shadow:0 6px 22px rgba(70,50,109,.05);z-index:3;max-width:172px}
+.bubble.a{top:10px;left:0;transform:rotate(-5deg)}
+.bubble.b{bottom:26px;right:0;transform:rotate(4deg)}
+.bubble.lime{background:var(--lime)}
+.star{position:absolute;color:#9474ce;font-size:calc(30px*var(--k));right:16%;top:2px;line-height:1;animation:turn 16s linear infinite}
+.art.entry{--k:.74;margin-top:0}
+.art.entry .orbit{display:none}
+.art.entry .drift{top:calc(14px*var(--k))}
+.art.entry .mshadow{top:calc(154px*var(--k))}
+.art.entry{height:calc(176px*var(--k))}
+.art.entry .star{right:27%}
+.art.result{--k:.9}
+.art.home{--k:.62;height:110px;margin:14px 0 2px}
+.art.home .orbit{display:none}
+.art.home .drift{left:54px;top:6px}
+.art.home .mshadow{left:54px;top:94px}
+.art.home .bubble.b{top:22px;bottom:auto;left:112px;right:auto;max-width:calc(100% - 112px);font-size:14px}
+.art.home .star{right:4%;top:0}
+.art.close{--k:.8;height:170px}
+.art.close .bubble.b{bottom:34px}
+
+/* breathing */
+.breath{display:grid;place-items:center;height:250px}
+.lung{transform:scale(.8);transition:transform 4s ease-in-out}
+.lung.in{transform:scale(1.25)}
+.phase{text-align:center;font-weight:700;font-size:18px;color:var(--purple);min-height:31px}
+
+/* home */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 16px}
+.stat span{font-size:12px;color:var(--muted);display:block}
+.stat b{font-size:24px;font-weight:800;letter-spacing:-.8px;display:block;font-variant-numeric:tabular-nums;line-height:1.35}
+.strip{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.dot{width:28px;height:28px;border-radius:9px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.dot.done{background:var(--purple);border-color:var(--purple);color:#fff}
+.dot.rest{background:var(--lime);border-color:#cfdc94;color:#56632f}
+.path{display:flex;flex-direction:column;gap:14px;padding:6px 0;margin-top:12px}
 .stop{display:flex;align-items:center;gap:14px}
-.node{flex:none;width:58px;height:58px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:20px;color:var(--muted)}
-.stop.done .node{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.stop.now .node{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 6px var(--accent-soft)}
-.stop.gate .node{border-radius:16px}
-.stop .t{font-weight:600}
-.stop.later .t,.stop.later .d{color:var(--muted)}
-.zone{border:1px dashed var(--line);border-radius:14px;padding:12px 14px;color:var(--muted);font-size:14px}
-.steps{display:flex;gap:6px}
-.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}
-.steps i.on{background:var(--accent)}
-.breath{display:grid;place-items:center;height:240px}
-.orb{width:120px;height:120px;border-radius:50%;background:var(--accent-soft);border:2px solid var(--accent);display:grid;place-items:center;text-align:center;font-weight:600;color:var(--accent);transform:scale(.8);transition:transform 4s ease-in-out}
-.orb.in{transform:scale(1.5)}
-@media (prefers-reduced-motion: reduce){.orb{transition:none}.orb.in{transform:scale(.8)}}
-.help{border:1px solid var(--rest);background:var(--rest-soft);border-radius:14px;padding:14px;font-size:14px}
-.scale{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-.toast{background:var(--accent-soft);border:1px solid var(--accent);color:var(--accent);border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px}
-details{font-size:14px;color:var(--muted)}
-details .row{margin-top:10px}
+.node{flex:none;width:58px;height:58px;border-radius:50%;border:1.5px solid #e6dfef;background:#fff;display:grid;place-items:center;font-weight:800;font-size:20px;color:#a79fb5}
+.stop.done .node{background:var(--purple) var(--check) center/26px 26px no-repeat;border-color:var(--purple);font-size:0}
+.stop.now .node{border:2px solid var(--purple);color:var(--purple);box-shadow:0 0 0 6px #e4dafb}
+.stop.gate .node{border-radius:19px}
+.stop .t{font-weight:700;font-size:15px;letter-spacing:-.3px;line-height:1.5}
+.stop .d{font-size:13px;color:var(--muted);line-height:1.6}
+.stop.later .t{color:var(--muted);font-weight:600}
+.zone{border:1px dashed #d3c8e6;border-radius:15px;padding:13px 16px;color:var(--muted);font-size:14px;margin-top:16px}
+
+/* forms */
+.field{display:flex;flex-direction:column;gap:8px}
+.field+.field{margin-top:18px}
+label,.label{font-weight:600;font-size:15px;line-height:1.6}
+textarea,input[type=text],input[type=time]{width:100%;color:var(--ink);background:#f8f6fc;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px}
+textarea{min-height:100px;resize:vertical;line-height:1.7}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid #e6dfef;background:#fff;border-radius:50px;padding:8px 15px;font-size:14px;line-height:1.5}
+.chip[aria-pressed="true"]{background:#e9dfff;border-color:#7751cf;color:#4f33a8;font-weight:600}
+details{font-size:14px;color:var(--muted);margin-top:16px}
+details .chips{margin-top:10px}
 summary{cursor:pointer}
-footer{font-size:12px;color:var(--muted);text-align:center}
+footer{font-size:12px;line-height:1.8;color:var(--muted);text-align:center;margin-top:28px}
+
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-8px) rotate(2deg)}}
+@keyframes blink{0%,42%,46%,100%{transform:scaleY(1)}44%{transform:scaleY(.12)}}
+@keyframes shadow{0%,100%{transform:scaleX(1);opacity:.8}50%{transform:scaleX(.8);opacity:.45}}
+@keyframes turn{to{transform:rotate(360deg)}}
+@keyframes sway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@media (min-width:600px){
+  .app{margin:24px auto;border-radius:30px;box-shadow:0 20px 90px rgba(55,34,80,.09);min-height:calc(100dvh - 48px)}
+  .dock{border-radius:0 0 30px 30px}
+}
+@media (max-width:360px){
+  main{padding-left:20px;padding-right:20px}
+  header{padding-left:20px;padding-right:20px}
+  .dock{padding-left:20px;padding-right:20px}
+  h1{font-size:28px}
+  .question{font-size:24px}
+  .options.scale .option{font-size:14px;padding:13px 10px;gap:8px}
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+  .lung.in{transform:scale(.8)}
+}
 </style>
 </head>
 <body>
-<main id="app"></main>
+<div class="app" id="root">
+  <header><div class="wordmark">충분히 괜찮은 30일<span class="spark" aria-hidden="true">✳</span></div><div class="tools" id="tools"></div></header>
+  <main id="app"></main>
+  <div class="dock" id="dock" hidden></div>
+</div>
 <script src="config.js"></script>
 <script>
 (function(){
 "use strict";
 /* ---------- analytics (GA4) ----------
-   Only step names, day numbers and modes are sent. Writing, mood, energy and the wellbeing score never leave the device. */
+   Only step names, question numbers, day numbers and modes are sent.
+   Answers, writing, mood, energy and the wellbeing score never leave the device. */
 var CFG=window.ENOUGH30_CONFIG||{};
 var TEST=/[?&]test=1/.test(location.search);
 window.dataLayer=window.dataLayer||[];
@@ -115,8 +247,8 @@ function load(){try{var s=localStorage.getItem(KEY);if(s)return JSON.parse(s);}c
 function save(){mem=S;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function fresh(){return {v:1,onboarded:false,who5:null,slot:null,start:null,offset:0,days:{},rest:[]};}
 var S=load()||fresh();
-var app=document.getElementById("app");
-var timer=null, toast="";
+var root=document.getElementById("root"),app=document.getElementById("app"),toolsEl=document.getElementById("tools"),dockEl=document.getElementById("dock");
+var timer=null, toast="", lastKey=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function pad(n){return (n<10?"0":"")+n;}
 function dstr(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
@@ -125,14 +257,48 @@ function parse(s){var p=s.split("-");return new Date(+p[0],+p[1]-1,+p[2],12);}
 function diff(a,b){return Math.round((parse(b)-parse(a))/864e5);}
 function doneCount(){return Object.keys(S.days).length;}
 function doneDates(){return Object.keys(S.days).map(function(k){return S.days[k].date;});}
-function show(html){if(timer){clearInterval(timer);timer=null;}app.innerHTML=html;window.scrollTo(0,0);}
+function q(s){return String(s).replace(/["\\]/g,"\\$&");}
+/* Renders one screen. A re-render of the same screen (same key) keeps scroll and focus and skips the enter animation. */
+function show(html,o){
+  o=o||{};
+  if(timer){clearInterval(timer);timer=null;}
+  var same=!!o.key&&o.key===lastKey, y=window.scrollY, sel=null, ae=document.activeElement;
+  if(same&&ae&&root.contains(ae)){
+    if(ae.id)sel="#"+ae.id;
+    else if(ae.dataset&&ae.dataset.act)sel='[data-act="'+q(ae.dataset.act)+'"]'+(ae.dataset.v!=null?'[data-v="'+q(ae.dataset.v)+'"]':'')+(ae.dataset.i!=null?'[data-i="'+q(ae.dataset.i)+'"]':'')+(ae.dataset.id!=null?'[data-id="'+q(ae.dataset.id)+'"]':'');
+  }
+  toolsEl.innerHTML=o.tools||"";
+  app.innerHTML=html;
+  dockEl.innerHTML=o.dock||"";dockEl.hidden=!o.dock;
+  app.classList.remove("enter");
+  if(same){
+    window.scrollTo(0,y);
+    if(sel){var el=root.querySelector(sel);if(el){try{el.focus({preventScroll:true});}catch(e){}}}
+  }else{void app.offsetWidth;app.classList.add("enter");window.scrollTo(0,0);}
+  lastKey=o.key||null;
+}
 
 var MOOD=["많이 가라앉음","조금 가라앉음","그저 그럼","괜찮음","좋음"];
 var ENERGY=["바닥","낮음","보통","넉넉함","가득"];
 var SLOTS=["아침 양치 후","점심 먹고 나서","퇴근·하굣길","잠들기 전"];
 var WHO=["나는 즐겁고 기분이 좋았다","나는 차분하고 편안했다","나는 활기차고 기운이 있었다","나는 아침에 상쾌하고 개운하게 일어났다","나의 일상은 흥미로운 일들로 가득했다"];
+var WHOSHORT=["즐겁고 기분이 좋았다","차분하고 편안했다","활기차고 기운이 있었다","아침에 개운하게 일어났다","일상이 흥미로운 일로 가득했다"];
 var WHOSCALE=["전혀 아니다","가끔","절반 이하","절반 이상","대부분","항상"];
 var CRISIS=/죽고\s*싶|자살|자해|사라지고\s*싶|살기\s*싫/;
+/* Result copy per score band. Descriptive only: no diagnosis, no promise of an effect. */
+var BANDS={
+  hi:{pill:"요즘 괜찮은 편",h:"지금 이 정도면<br>충분히 괜찮아요",a:"이 정도면 충분해",b:"지금 리듬 그대로",quote:"대단하진 않아도,<br>그럭저럭 괜찮았어.",body:"지난 2주는 대체로 괜찮은 날이 많았어요. 더 끌어올리려 애쓰기보다, 지금의 리듬을 지키는 것부터 시작해요."},
+  mid:{pill:"조금 지친 편",h:"요즘 좀<br>지쳐 있었네요",a:"괜찮다고는 했는데",b:"쉬어 가도 돼요",quote:"괜찮다고는 했는데,<br>사실은 좀 지쳤어.",body:"지난 2주는 기운이 달리는 날이 적지 않았어요. 뭔가를 더 하기보다 덜어내는 쪽부터 해봐요. 1분 모드로 가볍게 시작해도 충분해요."},
+  low:{pill:"많이 지친 편",h:"여기까지 온 것만으로<br>충분해요",a:"요즘 많이 버거웠죠",b:"천천히 가도 돼요",quote:"요즘은 버티는 것만으로도<br>하루가 다 갔어.",body:"지난 2주가 꽤 버거웠을 수 있어요. 여기서는 1분만 해도 채운 날이에요. 혼자 감당하기 어렵다면 아래 연락처에 기대어도 괜찮아요."}
+};
+/* One small thing to try today, picked by the lowest-rated item. w points to where the week-1 path practises it. */
+var TIPS=[
+  {t:"오늘 있었던 일 중 '이건 괜찮았다' 싶은 것 하나를 떠올려 보세요. 점심이 맛있었다, 정도면 충분해요.",w:"1주차 길의 7번째 칸에서 한 주의 충분했던 것을 같이 찾아요."},
+  {t:"4초 들이쉬고 8초 동안 길게 내쉬는 숨을 세 번만 해보세요. 1분이면 돼요.",w:"1주차 길의 1번째 칸에서 길게 내쉬는 호흡을 같이 해요."},
+  {t:"지금 자리에서 일어나 5분만 걸어 보세요. 방 안을 한 바퀴 도는 것도 괜찮아요.",w:"1주차 길의 6번째 칸에 5분 산책이 들어 있어요."},
+  {t:"내일 일어날 시간을 하나만 정해 보세요. 잠드는 시간보다 일어나는 시간을 맞추는 쪽이 지키기 쉬워요.",w:"1주차 길의 3번째 칸에서 내 기상 시간을 정해요."},
+  {t:"이번 주에 해보고 싶은 작은 일 하나를 적어 보세요. 10분 안에 끝나는 일이면 더 좋아요.",w:""}
+];
 
 var DAYS={
 1:{title:"길게 내쉬는 호흡",sub:"매일 할 자리 정하기",breath:{name:"길게 내쉬는 호흡",sec:300,lines:["코로 천천히 들이쉬어요.","내쉴 때는 들이쉴 때보다 길게, 입으로 후 하고 내보내요.","어깨가 올라가 있다면 내려놓아요.","생각이 떠올라도 괜찮아요. 다시 내쉬는 숨으로 돌아와요.","숨이 나가는 끝까지 따라가 봐요.","잘하려고 하지 않아도 돼요. 숨은 알아서 쉬어져요.","마지막 몇 번, 가장 편한 속도로 쉬어요."]},
@@ -151,7 +317,7 @@ var DAYS={
    one:"이번 주에 '이 정도면 충분했다' 싶은 것 하나를 적어 보세요.",intro:"잘한 것을 찾는 게 아니에요. 충분했던 것을 찾아요.",fields:[{id:"enough",type:"textarea",label:"이번 주 충분했던 것"},{id:"keep",type:"text",label:"다음 주에도 가져가고 싶은 것 하나"}]}
 };
 
-/* ---------- derived ---------- */
+/* ---------- shared pieces ---------- */
 function state(){
   var t=dstr(today()), dd=doneDates();
   var doneToday=dd.indexOf(t)>=0, restToday=S.rest.indexOf(t)>=0;
@@ -161,120 +327,155 @@ function state(){
   return {t:t,doneToday:doneToday,restToday:restToday,restLeft:Math.max(0,2-used),next:doneCount()+1,gap:last?diff(last,t):0,finished:doneCount()>=7};
 }
 function helpCard(){return '<div class="help"><b>혼자 감당하기 어려울 때</b><br>자살예방상담전화 109 (24시간) · 정신건강위기상담전화 1577-0199<br>이 앱은 전문적인 도움을 대신하지 않아요.</div>';}
+function blob(cls){return '<span class="blob'+(cls?' '+cls:'')+'"><span class="face"><span class="eyes"><i></i><i></i></span><span class="cheek"></span><span class="mouth"></span></span></span>';}
+function art(o){
+  o=o||{};
+  return '<div class="art '+(o.cls||'')+'"><div class="orbit" aria-hidden="true"></div><span class="mshadow" aria-hidden="true"></span><div class="drift" aria-hidden="true">'+blob(o.happy?'happy':'')+'</div>'+
+    (o.a?'<div class="bubble a">'+o.a+'</div>':'')+
+    (o.b?'<div class="bubble b'+(o.lime?' lime':'')+'"'+(o.status?' role="status"':'')+'>'+o.b+'</div>':'')+
+    '<span class="star" aria-hidden="true">✳</span></div>';
+}
+function buddy(text,on){return '<div class="buddy'+(on?' on':'')+'"><span class="buddy-orb" aria-hidden="true"><i></i><i></i><b></b></span><span>'+text+'</span></div>';}
+function option(act,v,body,pressed,letter,attrs){return '<button class="option" data-act="'+act+'" data-v="'+esc(v)+'" '+(attrs||'')+' aria-pressed="'+!!pressed+'"><span class="letter" aria-hidden="true">'+(letter||'')+'</span><span class="otext">'+body+'</span></button>';}
+var WEEKPILL='<span class="pill">1주차 · 무료</span>';
+var QUIT='<button class="hbtn" data-act="quit">나가기</button>';
 
-/* ---------- onboarding ---------- */
-var ob={step:0,who:[null,null,null,null,null],slot:null};
+/* ---------- onboarding: condition check in the one-question-per-screen format ---------- */
+function freshOb(){return {view:"check",q:0,who:[null,null,null,null,null],slot:null,started:false,seen:false,lock:false};}
+var ob=freshOb();
+function whoScore(){return ob.who.reduce(function(a,b){return a+(b||0);},0)*4;}
+function scaleOptions(i){
+  var h='<div class="options scale" role="group" aria-label="얼마나 자주 그랬나요?">';
+  for(var v=5;v>=0;v--)h+=option("who",v,WHOSCALE[v],ob.who[i]===v,"",'data-i="'+i+'"');
+  return h+'</div>';
+}
 function onboard(){
-  if(ob.step===0){
-    show('<p class="eyebrow">충분히 괜찮은 30일 · 1주차</p><h1>완벽하지 않아도<br>칸은 채워져요</h1>'+
-    '<div class="card"><p><b>하루 한 칸.</b> 숨을 고르고, 머리를 비우고, 기본을 챙겨요. 보통 8분쯤 걸려요.</p><p><b>1분만 해도 채운 날.</b> 바쁜 날에는 호흡 세 번과 한 줄이면 충분해요.</p><p><b>빠진 날은 실패가 아니에요.</b> 돌아오면 다음 칸이 그대로 기다리고 있어요.</p></div>'+
-    '<button class="btn" data-act="ob-next">시작하기</button><p class="muted small">이 앱은 생활 습관을 돕는 웰니스 프로그램이며 의료 서비스가 아니에요.</p>');
-  }else if(ob.step===1){
-    var h='<p class="eyebrow">시작 전 체크 · 1분</p><h2>지난 2주 동안 나는 어땠나요?</h2><p class="muted">각 문장이 얼마나 자주 해당됐는지 골라 주세요. 7일 뒤와 비교하는 데만 써요.</p>';
-    WHO.forEach(function(q,i){
-      h+='<div class="card"><label>'+(i+1)+'. '+q+'</label><div class="scale">';
-      WHOSCALE.forEach(function(s,v){h+='<button class="chip" data-act="who" data-i="'+i+'" data-v="'+v+'" aria-pressed="'+(ob.who[i]===v)+'">'+s+'</button>';});
-      h+='</div></div>';
-    });
-    var ok=ob.who.every(function(v){return v!==null;});
-    h+='<button class="btn" data-act="ob-next" '+(ok?'':'disabled')+'>결과 보기</button>';
-    show(h);
-  }else if(ob.step===2){
-    var sc=ob.who.reduce(function(a,b){return a+b;},0)*4;
-    var msg=sc>50?"지금 상태가 나쁘지 않아요. 이 정도를 지키는 것부터 시작해요.":"요즘 많이 지쳐 있을 수 있어요. 1분 모드부터 가볍게 시작해도 충분해요.";
-    show('<p class="eyebrow">나의 웰빙 지수</p><h2>100점 중 '+sc+'점</h2><div class="card"><p>'+msg+'</p><p class="muted small">WHO-5 웰빙 지수 문항을 바탕으로 한 생활 상태 체크예요. 진단이 아니며, 점수가 낮다고 문제가 있다는 뜻은 아니에요.</p></div>'+(sc<=28?helpCard():'')+'<button class="btn" data-act="ob-next">다음</button>');
-  }else{
-    var h2='<p class="eyebrow">마지막 하나</p><h2>하루 중 언제 할까요?</h2><p class="muted">이미 매일 하는 일 뒤에 붙이면 잊지 않아요. 나중에 바꿀 수 있어요.</p><div class="card">';
-    SLOTS.forEach(function(s){h2+='<button class="opt" data-act="slot" data-v="'+s+'" aria-pressed="'+(ob.slot===s)+'">'+s+'</button>';});
-    h2+='</div><button class="btn" data-act="ob-done" '+(ob.slot?'':'disabled')+'>첫 칸 채우러 가기</button>';
-    show(h2);
+  if(ob.view==="result")return result();
+  if(ob.view==="slot")return slotQ();
+  var i=ob.q;
+  if(i===0){
+    show('<div class="qtop"><span class="qlabel">시작 전 컨디션 체크</span><span>1 / 5</span></div>'+art({cls:"entry"})+
+      '<p class="eyebrow center">지난 2주 동안</p><h1 class="center">'+WHO[0]+'</h1><p class="sub center">얼마나 자주 그랬나요?</p>'+scaleOptions(0)+
+      '<div class="entry-footer"><p class="tiny">답을 고르면 바로 시작해요.</p><p class="meta">5문항 · 약 1분 · 결과 무료</p><p class="tiny">가입 없이 · 의료 서비스가 아닌 생활 습관 프로그램이에요</p></div>',
+      {key:"q0",tools:WEEKPILL});
+    return;
   }
+  var has=ob.who[i]!==null;
+  show('<div class="qtop"><button class="back" data-act="who-back">이전</button><span>'+(i+1)+' / 5</span></div><div class="progress"><div style="width:'+((i+1)*20)+'%"></div></div>'+
+    '<p class="eyebrow">지난 2주 동안</p><h2 class="question">'+WHO[i]+'</h2><p class="sub">얼마나 자주 그랬나요?</p>'+scaleOptions(i)+
+    buddy(has?"좋아요. 다음으로 넘어가요.":"천천히 골라도 괜찮아요.",has)+'<p class="tiny qhint">딱 맞는 답이 없다면, 더 가까운 쪽으로.</p>',
+    {key:"q"+i,tools:WEEKPILL,dock:'<button class="primary" data-act="who-next" '+(has?'':'disabled')+'>'+(i<4?'다음 질문':'내 결과 보기')+'</button>'});
+}
+function result(){
+  var sc=whoScore(), B=BANDS[sc>50?"hi":sc>28?"mid":"low"];
+  var lo=Math.min.apply(null,ob.who), hi=Math.max.apply(null,ob.who), flat=lo===hi, li=flat?1:ob.who.indexOf(lo), T=TIPS[li];
+  if(!ob.seen){ob.seen=true;track("who5_result_seen");}
+  var h='<div class="result-intro center"><span class="pill">'+B.pill+'</span><h1>'+B.h+'</h1><p class="sub">웰빙 지수 100점 중 '+sc+'점</p></div>'+
+    art({cls:"result",a:B.a,b:B.b,lime:true,happy:sc>50})+
+    '<div class="card"><p class="card-label">지금의 한 문장</p><p class="quote">“'+B.quote+'”</p><p class="bodycopy">'+B.body+'</p></div>'+
+    (sc<=28?helpCard():'')+
+    '<div class="section"><h3>문항별로 보면</h3><ul class="checklist">';
+  WHOSHORT.forEach(function(s,i){h+='<li'+(!flat&&ob.who[i]===lo?' class="low"':'')+'>'+s+'<em>'+WHOSCALE[ob.who[i]]+'</em></li>';});
+  h+='</ul></div>'+
+    '<div class="card"><span class="tag">오늘 바로 해볼 한 가지</span><p class="bodycopy" style="margin-top:0">'+(flat?'다섯 문항이 고르게 나왔어요. ':'‘'+WHOSHORT[li]+'’ 쪽이 가장 낮게 나왔어요. ')+T.t+'</p>'+(T.w?'<div class="script">'+T.w+'</div>':'')+'</div>'+
+    '<p class="note">결과는 WHO-5 웰빙 지수 문항 다섯 개의 답을 더한 생활 상태 체크예요. 진단이나 의학적 판단이 아니며, 점수가 낮다고 문제가 있다는 뜻은 아니에요. 답과 점수는 이 기기에만 저장돼요.</p>'+
+    '<div class="teaser"><p class="card-label">알아보는 것에서, 해보는 것으로</p><h3>하루 한 칸,<br>7일만 해봐요.</h3><p>결과는 여기까지 모두 무료예요. 1주차 길도 가입 없이 무료로 열려 있어요. 숨을 고르고, 머리를 비우고, 기본을 챙겨요.</p><div class="badge-row"><span class="pill">하루 한 칸 · 약 8분</span><span class="pill">1분만 해도 채운 날</span><span class="pill">빠진 날은 실패가 아니에요</span></div></div>'+
+    '<div class="button-row"><button class="text-btn" data-act="share">친구에게 알리기</button><button class="text-btn" data-act="retake">다시 체크하기</button></div>';
+  show(h,{key:"result",tools:WEEKPILL,dock:'<button class="primary" data-act="result-next">7일 길 시작하기</button><p class="tiny">가입 없이 바로 시작해요</p>'});
+}
+function slotQ(){
+  var h='<div class="qtop"><button class="back" data-act="slot-back">이전</button><span>마지막 하나</span></div><div class="progress"><div style="width:100%"></div></div>'+
+    '<p class="eyebrow">매일 할 자리</p><h2 class="question">하루 중 언제 할까요?</h2><div class="options">';
+  SLOTS.forEach(function(s,i){h+=option("slot",s,esc(s),ob.slot===s,"ABCD".charAt(i));});
+  h+='</div>'+buddy("이미 매일 하는 일 뒤에 붙이면 잊지 않아요. 나중에 바꿀 수 있어요.",!!ob.slot);
+  show(h,{key:"slot",tools:WEEKPILL,dock:'<button class="primary" data-act="ob-done" '+(ob.slot?'':'disabled')+'>첫 칸 채우러 가기</button>'});
 }
 
 /* ---------- home ---------- */
 function home(){
   var st=state(), h='';
-  h+='<div class="row between"><p class="eyebrow">충분히 괜찮은 30일</p><span class="muted small">'+esc(S.slot||"")+'</span></div>';
   var head=st.finished?"1주차를 다 채웠어요":st.doneToday?"오늘 칸은 채웠어요":st.restToday?"오늘은 쉬는 날이에요":st.gap>=2?"다시 왔네요. 오늘 칸 채워 볼까요?":"오늘의 칸이 기다리고 있어요";
-  h+='<h1>'+head+'</h1>';
-  if(toast){h+='<div class="toast" role="status">'+esc(toast)+'</div>';toast="";}
-  h+='<div class="stats"><div class="stat"><span class="muted small">채운 날</span><b>'+doneCount()+'일</b></div><div class="stat"><span class="muted small">이번 주 쉼 카드</span><b>'+st.restLeft+'장</b></div></div>';
-  // strip
+  var say=toast||(st.finished?"일곱 칸, 다 채웠어요":st.doneToday?"오늘은 이걸로 충분해요":st.restToday?"쉬는 것도 프로그램이에요":st.gap>=2?"다시 와줘서 반가워요":"천천히 해도 괜찮아요");
+  h+='<p class="eyebrow">1주차 · 멈추기</p><h1>'+head+'</h1>';
+  h+=art({cls:"home",b:esc(say),lime:!!toast,status:!!toast,happy:!!toast||st.finished||st.doneToday});toast="";
+  h+='<div class="stats"><div class="stat"><span>채운 날</span><b>'+doneCount()+'일</b></div><div class="stat"><span>이번 주 쉼 카드</span><b>'+st.restLeft+'장</b></div></div>';
   var n=Math.min(14,diff(S.start,st.t)+1), dd=doneDates(); h+='<div class="strip" aria-label="날짜별 기록">';
   for(var i=n-1;i>=0;i--){var d=today();d.setDate(d.getDate()-i);var ds=dstr(d);var c=dd.indexOf(ds)>=0?"done":S.rest.indexOf(ds)>=0?"rest":"";h+='<span class="dot '+c+'" title="'+ds+'">'+(c==="rest"?"쉼":d.getDate())+'</span>';}
   h+='</div>';
+  var dock='';
   if(st.finished){h+=report();}
   else if(!st.doneToday&&!st.restToday){
-    h+='<button class="btn" data-act="start">'+st.next+'번째 칸 시작하기</button>';
-    if(st.restLeft>0)h+='<button class="btn rest" data-act="rest">오늘은 쉼 카드 쓰기</button>';
-  }else{h+='<p class="muted">내일 '+(st.next<=7?st.next+'번째 칸이':'')+' 열려요. 오늘은 이걸로 충분해요.</p>';}
-  h+='<h2>1주차 · 멈추기</h2><div class="path">';
+    dock='<button class="primary" data-act="start">'+st.next+'번째 칸 시작하기</button>'+(st.restLeft>0?'<button class="text-btn" data-act="rest">오늘은 쉼 카드 쓰기</button>':'');
+  }else{h+='<p class="note">내일 '+(st.next<=7?st.next+'번째 칸이':'')+' 열려요. 오늘은 이걸로 충분해요.</p>';}
+  h+='<div class="section"><h3>1주차 길</h3><div class="path">';
   for(var k=1;k<=7;k++){
     var D=DAYS[k], cls=S.days[k]?"done":(k===st.next?"now":"later");
-    h+='<div class="stop '+cls+(D.gate?" gate":"")+'" style="margin-left:'+[0,36,64,36,0,36,64][k-1]+'px"><div class="node">'+(S.days[k]?"✓":k)+'</div><div><div class="t">'+D.title+'</div><div class="d muted small">'+D.sub+(S.days[k]&&S.days[k].mode==="min"?" · 1분 모드":"")+'</div></div></div>';
+    h+='<div class="stop '+cls+(D.gate?" gate":"")+'" style="margin-left:'+[0,36,64,36,0,36,64][k-1]+'px"><div class="node">'+(S.days[k]?"✓":k)+'</div><div><div class="t">'+D.title+'</div><div class="d">'+D.sub+(S.days[k]&&S.days[k].mode==="min"?" · 1분 모드":"")+'</div></div></div>';
   }
-  h+='</div><div class="zone">2주차 · 나에게 친절하기 (준비 중)</div>';
-  h+='<details><summary>도움이 필요할 때</summary><div style="margin-top:10px">'+helpCard()+'</div></details>';
-  if(TEST)h+='<details><summary>시제품 테스트 도구</summary><p style="margin-top:8px">실제로는 하루에 한 칸만 열려요. 흐름을 빨리 보려면 날짜를 넘기세요. 지금 가상 날짜: '+st.t+'</p><div class="row"><button class="chip" data-act="skip">하루 넘기기</button><button class="chip" data-act="skip3">사흘 넘기기</button><button class="chip" data-act="reset">처음부터 다시</button></div><div id="confirm"></div></details>';
+  h+='</div></div><div class="zone">2주차 · 나에게 친절하기 (준비 중)</div>';
+  h+='<details><summary>도움이 필요할 때</summary>'+helpCard()+'</details>';
+  if(TEST)h+='<details><summary>시제품 테스트 도구</summary><p style="margin-top:8px">실제로는 하루에 한 칸만 열려요. 흐름을 빨리 보려면 날짜를 넘기세요. 지금 가상 날짜: '+st.t+'</p><div class="chips"><button class="chip" data-act="skip">하루 넘기기</button><button class="chip" data-act="skip3">사흘 넘기기</button><button class="chip" data-act="reset">처음부터 다시</button></div><div id="confirm"></div></details>';
   h+='<footer>쓴 글과 체크 내용은 이 기기의 브라우저에만 저장돼요. 어느 단계까지 진행했는지 같은 이용 기록은 서비스 개선을 위해 Google 애널리틱스로 수집돼요. 의료 서비스가 아니에요.</footer>';
-  show(h);
+  show(h,{key:"home",tools:S.slot?'<span class="pill">'+esc(S.slot)+'</span>':'',dock:dock});
 }
 function report(){
   var ks=Object.keys(S.days).map(Number).sort(function(a,b){return a-b;});
   var W=320,H=110,px=function(i){return 24+i*(W-48)/Math.max(1,ks.length-1);},py=function(v){return 14+(4-v)*(H-40)/4;};
   var pts=ks.map(function(k,i){return px(i)+","+py(S.days[k].mood);}).join(" ");
-  var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="칸별 기분 변화" style="width:100%;height:auto"><line x1="24" x2="'+(W-24)+'" y1="'+py(2)+'" y2="'+py(2)+'" style="stroke:var(--line)" stroke-dasharray="3 4"/><polyline points="'+pts+'" fill="none" style="stroke:var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>';
-  ks.forEach(function(k,i){svg+='<circle cx="'+px(i)+'" cy="'+py(S.days[k].mood)+'" r="4" style="fill:var(--accent)"/><text x="'+px(i)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" style="fill:var(--muted)">'+k+'칸</text>';});
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="칸별 기분 변화" style="width:100%;height:auto"><line x1="24" x2="'+(W-24)+'" y1="'+py(2)+'" y2="'+py(2)+'" style="stroke:var(--line)" stroke-dasharray="3 4"/><polyline points="'+pts+'" fill="none" style="stroke:var(--purple)" stroke-width="2.5" stroke-linejoin="round"/>';
+  ks.forEach(function(k,i){svg+='<circle cx="'+px(i)+'" cy="'+py(S.days[k].mood)+'" r="4" style="fill:var(--purple)"/><text x="'+px(i)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11" style="fill:var(--muted)">'+k+'칸</text>';});
   svg+='</svg>';
   var basics={eat:0,sleep:0,breathe:0,connect:0}, mins=0, span=diff(S.start,S.days[7].date)+1;
   ks.forEach(function(k){var b=S.days[k].basics||{};for(var x in basics)if(b[x])basics[x]++;if(S.days[k].mode==="min")mins++;});
-  var who=S.who5!=null?'<p class="muted small">시작할 때 웰빙 지수는 '+S.who5+'점이었어요. 이 지수는 2주 단위로 묻기 때문에 30일차에 다시 재요.</p>':'';
-  return '<div class="card"><p class="eyebrow">7일 미니 리포트</p><p>일곱 칸을 '+span+'일에 걸쳐 채웠어요. 그중 '+mins+'번은 1분 모드였고, 그것도 똑같이 채운 날이에요.</p>'+svg+'<p class="muted small">칸별 체크인 기분 (위쪽이 좋음)</p><div class="stats"><div class="stat"><span class="muted small">앉아서 먹은 날</span><b>'+basics.eat+'</b></div><div class="stat"><span class="muted small">비슷한 시간에 일어난 날</span><b>'+basics.sleep+'</b></div><div class="stat"><span class="muted small">숨 고른 날</span><b>'+basics.breathe+'</b></div><div class="stat"><span class="muted small">누군가와 이야기한 날</span><b>'+basics.connect+'</b></div></div>'+who+'</div>';
+  var who=S.who5!=null?'<p class="tiny" style="margin-top:12px">시작할 때 웰빙 지수는 '+S.who5+'점이었어요. 이 지수는 2주 단위로 묻기 때문에 30일차에 다시 재요.</p>':'';
+  return '<div class="card"><p class="card-label">7일 미니 리포트</p><p>일곱 칸을 '+span+'일에 걸쳐 채웠어요. 그중 '+mins+'번은 1분 모드였고, 그것도 똑같이 채운 날이에요.</p>'+svg+'<p class="tiny">칸별 체크인 기분 (위쪽이 좋음)</p><div class="stats"><div class="stat"><span>앉아서 먹은 날</span><b>'+basics.eat+'</b></div><div class="stat"><span>비슷한 시간에 일어난 날</span><b>'+basics.sleep+'</b></div><div class="stat"><span>숨 고른 날</span><b>'+basics.breathe+'</b></div><div class="stat"><span>누군가와 이야기한 날</span><b>'+basics.connect+'</b></div></div>'+who+'</div>';
 }
 
 /* ---------- session ---------- */
 var se=null;
-function stepsOf(m){return m==="min"?["checkin","breath","activity","close"]:["checkin","breath","activity","basics","close"];}
-function bar(){var a=stepsOf(se.mode),i=a.indexOf(se.step),h='<div class="steps" aria-hidden="true">';a.forEach(function(_,j){h+='<i class="'+(j<=i?'on':'')+'"></i>';});return h+'</div><div class="row between"><p class="eyebrow">'+se.day+'번째 칸 · '+(se.mode==="min"?"1분 모드":"기본")+'</p><button class="linkbtn" data-act="quit">나가기</button></div>';}
+function stepsOf(m){return m==="min"?["mood","energy","breath","activity","close"]:["mood","energy","breath","activity","basics","close"];}
+function bar(){var a=stepsOf(se.mode),i=a.indexOf(se.step);return '<div class="qtop"><button class="back" data-act="prev">이전</button><span>'+(i+1)+' / '+a.length+'</span></div><div class="progress"><div style="width:'+((i+1)/a.length*100)+'%"></div></div>';}
+function eye(name){return '<p class="eyebrow">'+se.day+'번째 칸 · '+(se.mode==="min"?"1분 모드":"기본")+' · '+name+'</p>';}
 function session(){
-  var D=DAYS[se.day];
+  var D=DAYS[se.day], NEXT='<button class="primary" data-act="next">다음</button>';
   if(se.step==="mode"){
-    show('<div class="row between"><p class="eyebrow">'+se.day+'번째 칸</p><button class="linkbtn" data-act="quit">나가기</button></div><h1>'+D.title+'</h1><p class="muted">'+D.sub+'</p><div class="card"><button class="opt" data-act="mode" data-v="base"><b>기본 · 약 '+(D.breath.sec===180?6:8)+'분</b><span class="muted small">'+D.breath.name+' '+(D.breath.sec/60)+'분과 오늘의 활동</span></button><button class="opt" data-act="mode" data-v="min"><b>최소 · 1분</b><span class="muted small">길게 내쉬는 호흡 3번과 한 줄. 이것만 해도 채운 날이에요.</span></button></div>');
-  }else if(se.step==="checkin"){
-    var h=bar()+'<h2>지금 어떤가요?</h2><div class="card"><label>기분</label><div class="row">';
-    MOOD.forEach(function(m,i){h+='<button class="chip" data-act="mood" data-v="'+i+'" aria-pressed="'+(se.mood===i)+'">'+m+'</button>';});
-    h+='</div><label>에너지</label><div class="row">';
-    ENERGY.forEach(function(m,i){h+='<button class="chip" data-act="energy" data-v="'+i+'" aria-pressed="'+(se.energy===i)+'">'+m+'</button>';});
-    h+='</div></div><button class="btn" data-act="next" '+(se.mood!=null&&se.energy!=null?'':'disabled')+'>다음</button>';
-    show(h);
+    show('<p class="eyebrow">'+se.day+'번째 칸</p><h1>'+D.title+'</h1><p class="sub">'+D.sub+'</p><div class="options">'+
+      option("mode","base",'<b>기본 · 약 '+(D.breath.sec===180?6:8)+'분</b><small>'+D.breath.name+' '+(D.breath.sec/60)+'분과 오늘의 활동</small>',false,"A")+
+      option("mode","min",'<b>최소 · 1분</b><small>길게 내쉬는 호흡 3번과 한 줄. 이것만 해도 채운 날이에요.</small>',false,"B")+
+      '</div>'+buddy("어느 쪽을 골라도 똑같이 채운 날이에요."),{key:"mode",tools:QUIT});
+  }else if(se.step==="mood"||se.step==="energy"){
+    var isM=se.step==="mood", list=isM?MOOD:ENERGY, cur=isM?se.mood:se.energy;
+    var h=bar()+eye("체크인")+'<h2 class="question">'+(isM?"지금 기분은 어떤가요?":"지금 에너지는 어느 정도인가요?")+'</h2><div class="options tight" role="group" aria-label="'+(isM?"기분":"에너지")+'">';
+    for(var v=list.length-1;v>=0;v--)h+=option(se.step,v,list[v],cur===v,"ABCDE".charAt(list.length-1-v));
+    h+='</div>'+buddy(cur!=null?"좋아요. 그대로 적어 둘게요.":"맞고 틀린 답은 없어요. 지금 그대로만 골라요.",cur!=null);
+    show(h,{key:se.step,tools:QUIT,dock:'<button class="primary" data-act="next" '+(cur!=null?'':'disabled')+'>다음</button>'});
   }else if(se.step==="breath"){
     var min=se.mode==="min";
-    show(bar()+'<h2>'+(min?"길게 내쉬는 호흡 3번":D.breath.name)+'</h2><p class="muted" id="guide">'+(min?"4초 들이쉬고, 8초 동안 길게 내쉬어요.":"편한 자세로 앉아 시작을 눌러요. 안내 문장이 화면에 차례로 나와요.")+'</p><div class="breath"><div class="orb" id="orb">준비</div></div><p class="muted small" id="left" style="text-align:center"></p><button class="btn" id="bgo" data-act="breathe">시작</button><button class="btn ghost" id="bend" data-act="next" hidden>여기까지 하기</button>');
+    show(bar()+eye("숨 고르기")+'<h2 class="question">'+(min?"길게 내쉬는 호흡 3번":D.breath.name)+'</h2><p class="sub" id="guide">'+(min?"4초 들이쉬고, 8초 동안 길게 내쉬어요.":"편한 자세로 앉아 시작을 눌러요. 안내 문장이 화면에 차례로 나와요.")+'</p><div class="breath" aria-hidden="true"><div class="lung" id="orb">'+blob()+'</div></div><p class="phase" id="phase" aria-live="polite">준비</p><p class="tiny center" id="left"></p>',
+      {key:"breath",tools:QUIT,dock:'<button class="primary" id="bgo" data-act="breathe">시작</button><button class="ghost" id="bend" data-act="next" hidden>여기까지 하기</button>'});
   }else if(se.step==="activity"){
-    var h3=bar()+'<h2>'+(se.mode==="min"?"한 줄 쓰기":D.sub)+'</h2>';
-    if(se.mode==="min"){h3+='<div class="card"><div class="field"><label for="f-one">'+D.one+'</label><input type="text" id="f-one" value="'+esc(se.f.one||"")+'"></div><p class="muted small">비워 둬도 괜찮아요.</p></div>';}
-    else{h3+='<p class="muted">'+D.intro+'</p><div class="card">';
+    var h3=bar()+eye("머리 비우기")+'<h2 class="question">'+(se.mode==="min"?"한 줄 쓰기":D.sub)+'</h2>';
+    if(se.mode==="min"){h3+='<div class="card"><div class="field"><label for="f-one">'+D.one+'</label><input type="text" id="f-one" value="'+esc(se.f.one||"")+'"></div><p class="tiny" style="margin-top:12px">비워 둬도 괜찮아요.</p></div>';}
+    else{h3+='<p class="sub">'+D.intro+'</p><div class="card">';
       D.fields.forEach(function(f){
-        if(f.type==="choice"){h3+='<div class="field"><label>'+f.label+'</label><div class="row">';f.options.forEach(function(o){h3+='<button class="chip" data-act="choice" data-id="'+f.id+'" data-v="'+o+'" aria-pressed="'+(se.f[f.id]===o)+'">'+o+'</button>';});h3+='</div></div>';}
+        if(f.type==="choice"){h3+='<div class="field"><span class="label" id="l-'+f.id+'">'+f.label+'</span><div class="chips" role="group" aria-labelledby="l-'+f.id+'">';f.options.forEach(function(o){h3+='<button class="chip" data-act="choice" data-id="'+f.id+'" data-v="'+o+'" aria-pressed="'+(se.f[f.id]===o)+'">'+o+'</button>';});h3+='</div></div>';}
         else if(f.type==="textarea"){h3+='<div class="field"><label for="f-'+f.id+'">'+f.label+'</label><textarea id="f-'+f.id+'">'+esc(se.f[f.id]||"")+'</textarea></div>';}
         else{h3+='<div class="field"><label for="f-'+f.id+'">'+f.label+'</label><input type="'+f.type+'" id="f-'+f.id+'" value="'+esc(se.f[f.id]||"")+'"></div>';}
       });
-      h3+='<p class="muted small">쓰기 어려우면 한 칸만 채워도, 비워 둬도 괜찮아요. 쓴 내용은 이 기기에만 저장돼요.</p></div>';}
-    h3+='<button class="btn" data-act="next">다음</button>';
-    show(h3);
+      h3+='<p class="tiny" style="margin-top:14px">쓰기 어려우면 한 칸만 채워도, 비워 둬도 괜찮아요. 쓴 내용은 이 기기에만 저장돼요.</p></div>';}
+    show(h3,{key:"activity",tools:QUIT,dock:NEXT});
   }else if(se.step==="basics"){
     var B=[["eat","먹기","한 끼는 앉아서 먹었다"],["sleep","자기","어제와 비슷한 시간에 일어났다"],["breathe","숨쉬기","오늘 숨을 골랐다"],["connect","연결","누군가와 한마디라도 주고받았다"]];
-    var h4=bar()+'<h2>기본 네 가지</h2><p class="muted">해당하는 것만 눌러요. 하나도 없어도 오늘은 채운 날이에요.</p><div class="card">';
-    B.forEach(function(b){h4+='<button class="opt" data-act="basic" data-v="'+b[0]+'" aria-pressed="'+!!se.basics[b[0]]+'"><b>'+b[1]+'</b><span class="muted small">'+b[2]+'</span></button>';});
-    h4+='</div><button class="btn" data-act="next">다음</button>';
-    show(h4);
+    var h4=bar()+eye("기본 챙기기")+'<h2 class="question">기본 네 가지</h2><p class="sub">해당하는 것만 눌러요. 하나도 없어도 오늘은 채운 날이에요.</p><div class="options">';
+    B.forEach(function(b){h4+=option("basic",b[0],'<b>'+b[1]+'</b><small>'+b[2]+'</small>',!!se.basics[b[0]]);});
+    h4+='</div>';
+    show(h4,{key:"basics",tools:QUIT,dock:NEXT});
   }else{
-    var h5=bar()+'<h1>오늘은 이걸로<br>충분해요</h1>';
+    var h5=bar()+art({cls:"close",happy:true,b:"오늘도 한 칸",lime:true})+'<h1 class="center">오늘은 이걸로<br>충분해요</h1>';
     if(se.crisis)h5+=helpCard();
-    if(se.day<7){h5+='<div class="card"><label>내일은 언제 할까요?</label><div class="row">';SLOTS.forEach(function(s){h5+='<button class="chip" data-act="reslot" data-v="'+s+'" aria-pressed="'+(S.slot===s)+'">'+s+'</button>';});h5+='</div></div>';}
-    else{h5+='<p class="muted">일곱 칸을 다 채웠어요. 돌아가면 7일 미니 리포트가 있어요.</p>';}
-    h5+='<button class="btn" data-act="finish">'+se.day+'번째 칸 채우기</button>';
-    show(h5);
+    if(se.day<7){h5+='<div class="card"><div class="field"><span class="label" id="l-slot">내일은 언제 할까요?</span><div class="chips" role="group" aria-labelledby="l-slot">';SLOTS.forEach(function(s){h5+='<button class="chip" data-act="reslot" data-v="'+s+'" aria-pressed="'+(S.slot===s)+'">'+s+'</button>';});h5+='</div></div></div>';}
+    else{h5+='<p class="sub center">일곱 칸을 다 채웠어요. 돌아가면 7일 미니 리포트가 있어요.</p>';}
+    show(h5,{key:"close",tools:QUIT,dock:'<button class="primary" data-act="finish">'+se.day+'번째 칸 채우기</button>'});
   }
 }
 function collect(){
@@ -287,15 +488,15 @@ function collect(){
 function breathe(){
   var D=DAYS[se.day], min=se.mode==="min";
   var inS=4,outS=min?8:6,total=min?3*(inS+outS):D.breath.sec,lines=D.breath.lines;
-  var orb=document.getElementById("orb"),guide=document.getElementById("guide"),left=document.getElementById("left");
+  var orb=document.getElementById("orb"),ph=document.getElementById("phase"),guide=document.getElementById("guide"),left=document.getElementById("left");
   document.getElementById("bgo").hidden=true;
   var end=document.getElementById("bend");end.hidden=false;
   var t0=Date.now(),phase="";
   function tick(){
     var el=(Date.now()-t0)/1000;
-    if(el>=total){clearInterval(timer);timer=null;orb.className="orb";orb.style.transitionDuration="2s";orb.textContent="좋아요";left.textContent="";end.textContent="다음";end.className="btn";se.breathDone=true;return;}
+    if(el>=total){clearInterval(timer);timer=null;orb.style.transitionDuration="2s";orb.classList.remove("in");ph.textContent="좋아요";left.textContent="";end.textContent="다음";end.className="primary";se.breathDone=true;return;}
     var pos=el%(inS+outS),p=pos<inS?"in":"out";
-    if(p!==phase){phase=p;orb.style.transitionDuration=(p==="in"?inS:outS)+"s";orb.className="orb"+(p==="in"?" in":"");orb.textContent=p==="in"?"들이쉬고":"내쉬고";}
+    if(p!==phase){phase=p;orb.style.transitionDuration=(p==="in"?inS:outS)+"s";orb.classList.toggle("in",p==="in");ph.textContent=p==="in"?"들이쉬고":"내쉬고";}
     if(!min)guide.textContent=lines[Math.min(lines.length-1,Math.floor(el/total*lines.length))];
     var r=Math.ceil(total-el);left.textContent=min?(Math.min(3,Math.floor(el/(inS+outS))+1)+"번째 숨 / 3"):("남은 시간 "+Math.floor(r/60)+":"+pad(r%60));
   }
@@ -303,16 +504,36 @@ function breathe(){
 }
 
 /* ---------- events ---------- */
-app.addEventListener("click",function(e){
+root.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b||b.disabled)return;
   var a=b.dataset.act,v=b.dataset.v;
-  if(a==="ob-next"){track(["onboarding_start","who5_complete","who5_result_seen"][ob.step]||"onboarding_step");ob.step++;onboard();}
-  else if(a==="who"){ob.who[+b.dataset.i]=+v;var y=window.scrollY;onboard();window.scrollTo(0,y);}
+  if(a==="who"){
+    if(ob.lock)return;
+    ob.who[+b.dataset.i]=+v;
+    if(!ob.started){ob.started=true;track("onboarding_start");}
+    onboard();
+    if(ob.q===0){ /* first screen: the answer itself starts the check */
+      ob.lock=true;
+      setTimeout(function(){ob.lock=false;if(ob.view==="check"&&ob.q===0){track("who5_step",{q:1});ob.q=1;onboard();}},240);
+    }
+  }
+  else if(a==="who-next"){if(ob.who[ob.q]===null)return;track("who5_step",{q:ob.q+1});if(ob.q<4){ob.q++;}else{track("who5_complete");ob.view="result";}onboard();}
+  else if(a==="who-back"){if(ob.q>0)ob.q--;onboard();}
+  else if(a==="result-next"){track("result_cta_click");ob.view="slot";onboard();}
+  else if(a==="retake"){track("who5_retake");ob=freshOb();ob.started=true;onboard();}
+  else if(a==="share"){
+    track("share_click");
+    var url=location.origin+location.pathname+"?utm_source=share&utm_medium=result";
+    if(navigator.share){navigator.share({title:"충분히 괜찮은 30일",text:"5문항 컨디션 체크, 1분이면 돼요.",url:url}).catch(function(){});}
+    else if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){b.textContent="주소를 복사했어요";},function(){b.textContent="주소를 복사하지 못했어요";});}
+    else{b.textContent="주소창의 주소를 복사해 보내 주세요";}
+  }
   else if(a==="slot"){ob.slot=v;onboard();}
-  else if(a==="ob-done"){S.onboarded=true;S.who5=ob.who.reduce(function(x,y){return x+y;},0)*4;S.slot=ob.slot;S.start=dstr(today());save();track("onboarding_complete",{slot:S.slot});track("day_start",{day:1});se={day:1,step:"mode",f:{},basics:{breathe:true}};session();}
+  else if(a==="slot-back"){ob.view="result";onboard();}
+  else if(a==="ob-done"){if(!ob.slot)return;S.onboarded=true;S.who5=whoScore();S.slot=ob.slot;S.start=dstr(today());save();track("onboarding_complete",{slot:S.slot});track("day_start",{day:1});se={day:1,step:"mode",f:{},basics:{breathe:true}};session();}
   else if(a==="start"){var st=state();if(st.doneToday||st.restToday||st.finished)return;track("day_start",{day:st.next});if(st.gap>=2)track("return_after_gap",{gap_days:st.gap,day:st.next});se={day:st.next,step:"mode",f:{},basics:{breathe:true}};session();}
   else if(a==="rest"){var s2=state();if(s2.restLeft>0&&!s2.doneToday&&!s2.restToday){S.rest.push(s2.t);save();track("rest_card_used",{next_day:s2.next,cards_left:s2.restLeft-1});toast="쉼 카드를 썼어요. 쉬는 것도 프로그램의 일부예요.";}home();}
-  else if(a==="mode"){track("mode_select",{day:se.day,mode:v});se.mode=v;se.step="checkin";session();}
+  else if(a==="mode"){track("mode_select",{day:se.day,mode:v});se.mode=v;se.step="mood";session();}
   else if(a==="mood"){se.mood=+v;session();}
   else if(a==="energy"){se.energy=+v;session();}
   else if(a==="breathe"){breathe();}
@@ -320,6 +541,7 @@ app.addEventListener("click",function(e){
   else if(a==="basic"){se.basics[v]=!se.basics[v];session();}
   else if(a==="reslot"){S.slot=v;save();session();}
   else if(a==="next"){collect();var arr=stepsOf(se.mode);var p={day:se.day,mode:se.mode,step:se.step};if(se.step==="breath")p.finished_timer=!!se.breathDone;track("step_complete",p);se.step=arr[arr.indexOf(se.step)+1];session();}
+  else if(a==="prev"){collect();var ar=stepsOf(se.mode),ix=ar.indexOf(se.step);se.step=ix>0?ar[ix-1]:"mode";session();}
   else if(a==="quit"){if(se)track("session_quit",{day:se.day,mode:se.mode||"none",step:se.step});se=null;if(S.onboarded)home();else onboard();}
   else if(a==="finish"){
     S.days[se.day]={date:dstr(today()),mode:se.mode,mood:se.mood,energy:se.energy,fields:se.f,basics:se.mode==="min"?{breathe:true}:se.basics};
@@ -327,9 +549,9 @@ app.addEventListener("click",function(e){
   }
   else if(a==="skip"){S.offset=(S.offset||0)+1;save();home();}
   else if(a==="skip3"){S.offset=(S.offset||0)+3;save();home();}
-  else if(a==="reset"){document.getElementById("confirm").innerHTML='<p style="margin-top:10px">기록을 모두 지우고 처음으로 돌아갈까요?</p><div class="row"><button class="chip" data-act="reset-yes">지우고 다시 시작</button><button class="chip" data-act="reset-no">취소</button></div>';}
+  else if(a==="reset"){document.getElementById("confirm").innerHTML='<p style="margin-top:10px">기록을 모두 지우고 처음으로 돌아갈까요?</p><div class="chips"><button class="chip" data-act="reset-yes">지우고 다시 시작</button><button class="chip" data-act="reset-no">취소</button></div>';}
   else if(a==="reset-no"){home();}
-  else if(a==="reset-yes"){S=fresh();save();ob={step:0,who:[null,null,null,null,null],slot:null};onboard();}
+  else if(a==="reset-yes"){S=fresh();save();ob=freshOb();onboard();}
 });
 if(S.onboarded)home();else onboard();
 })();
