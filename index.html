@@ -29,6 +29,7 @@ button,input,textarea{font:inherit}
 button{cursor:pointer;color:inherit;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:disabled{opacity:.4;cursor:not-allowed}
 button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #9678eb;outline-offset:3px}
+::placeholder{color:#a79fb5}
 h1,h2,h3,p{margin:0}
 
 /* shell */
@@ -90,7 +91,6 @@ p{font-size:15px;line-height:1.8}
 .buddy-orb i+i{left:19px}
 .buddy-orb b{position:absolute;top:21px;left:12px;width:9px;height:4px;border-bottom:1px solid #594573;border-radius:0 0 50% 50%}
 .qhint{margin-top:10px;text-align:center}
-.entry-footer{text-align:center;margin-top:20px;display:grid;gap:2px}
 
 /* cards and result format */
 .card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;margin-top:18px}
@@ -135,12 +135,16 @@ p{font-size:15px;line-height:1.8}
 .bubble.b{bottom:26px;right:0;transform:rotate(4deg)}
 .bubble.lime{background:var(--lime)}
 .star{position:absolute;color:#9474ce;font-size:calc(30px*var(--k));right:16%;top:2px;line-height:1;animation:turn 16s linear infinite}
-.art.entry{--k:.74;margin-top:0}
-.art.entry .orbit{display:none}
-.art.entry .drift{top:calc(14px*var(--k))}
-.art.entry .mshadow{top:calc(154px*var(--k))}
-.art.entry{height:calc(176px*var(--k))}
-.art.entry .star{right:27%}
+.hero h1{font-size:35px;letter-spacing:-1.8px}
+.hero h1 em{font-style:normal;color:var(--purple)}
+.art.hero{height:236px;margin:16px 0 18px}
+.art.hero .orbit{top:14px}
+.art.hero .drift{top:50px}
+.art.hero .mshadow{top:190px}
+.art.hero .bubble.a{top:20px}
+.art.hero .bubble.b{top:98px;bottom:auto}
+.bubble.c{bottom:2px;left:18px;transform:rotate(-4deg);background:var(--lime)}
+.art.hero .star{right:8%;top:10px}
 .art.result{--k:.9}
 .art.home{--k:.62;height:110px;margin:14px 0 2px}
 .art.home .orbit{display:none}
@@ -281,6 +285,9 @@ function show(html,o){
 var MOOD=["많이 가라앉음","조금 가라앉음","그저 그럼","괜찮음","좋음"];
 var ENERGY=["바닥","낮음","보통","넉넉함","가득"];
 var SLOTS=["아침 양치 후","점심 먹고 나서","퇴근·하굣길","잠들기 전"];
+var SLOTWHEN={"아침 양치 후":"아침에 양치하고 나서","점심 먹고 나서":"점심을 먹고 나서","퇴근·하굣길":"퇴근길이나 하굣길에","잠들기 전":"잠들기 전에"};
+/* The day-1 plan sentence is put together by the app from the chosen time and the typed place. */
+function pledge(place){var w=SLOTWHEN[S.slot]||"정해 둔 시간에";place=String(place||"").trim().replace(/(에서|에)$/,"");return "나는 "+w+(place?", "+place+"에서":"")+" 오늘의 칸을 채운다.";}
 var WHO=["나는 즐겁고 기분이 좋았다","나는 차분하고 편안했다","나는 활기차고 기운이 있었다","나는 아침에 상쾌하고 개운하게 일어났다","나의 일상은 흥미로운 일들로 가득했다"];
 var WHOSHORT=["즐겁고 기분이 좋았다","차분하고 편안했다","활기차고 기운이 있었다","아침에 개운하게 일어났다","일상이 흥미로운 일로 가득했다"];
 var WHOSCALE=["전혀 아니다","가끔","절반 이하","절반 이상","대부분","항상"];
@@ -302,7 +309,7 @@ var TIPS=[
 
 var DAYS={
 1:{title:"길게 내쉬는 호흡",sub:"매일 할 자리 정하기",breath:{name:"길게 내쉬는 호흡",sec:300,lines:["코로 천천히 들이쉬어요.","내쉴 때는 들이쉴 때보다 길게, 입으로 후 하고 내보내요.","어깨가 올라가 있다면 내려놓아요.","생각이 떠올라도 괜찮아요. 다시 내쉬는 숨으로 돌아와요.","숨이 나가는 끝까지 따라가 봐요.","잘하려고 하지 않아도 돼요. 숨은 알아서 쉬어져요.","마지막 몇 번, 가장 편한 속도로 쉬어요."]},
-   one:"오늘 숨을 고르고 난 지금, 한 줄로 적어 보세요.",intro:"정해 둔 시간과 자리가 있으면 내일의 내가 고민할 게 줄어요.",fields:[{id:"place",type:"text",label:"어디에서 할까요? (예: 침대 옆, 지하철 2호선)"},{id:"line",type:"text",label:"이렇게 적어 보세요: 나는 ○○ 뒤에, ○○에서 오늘의 칸을 채운다"}]},
+   one:"오늘 숨을 고르고 난 지금, 한 줄로 적어 보세요.",intro:"언제 할지는 앞에서 골랐으니, 어디에서 할지만 정하면 돼요. 시간과 자리가 정해져 있으면 내일의 내가 고민할 게 줄어요.",fields:[{id:"place",type:"text",label:"어디에서 할까요?",ph:"예: 침대 옆, 책상 앞, 지하철 안",chips:["침대 옆","책상 앞","소파","지하철·버스 안"]},{id:"line",type:"pledge",label:"이렇게 정해졌어요"}]},
 2:{title:"호흡 세기",sub:"머릿속 생각 쏟아내기",breath:{name:"호흡 세기",sec:300,lines:["내쉴 때마다 속으로 하나, 둘 세어요.","열까지 세면 다시 하나로 돌아와요.","숫자를 놓쳤다면 그냥 하나부터 다시 세면 돼요.","놓친 건 실패가 아니에요. 알아차린 거예요.","숨의 길이를 바꾸려 하지 말고 그대로 세요.","다시 하나.","마지막으로 열까지 한 번 더 세요."]},
    one:"지금 머릿속에 제일 크게 있는 생각 하나를 적어 보세요.",intro:"정리하지 말고 떠오르는 순서대로 적어요. 잘 쓸 필요 없어요.",fields:[{id:"a",type:"text",label:"지금 떠오르는 생각 하나"},{id:"b",type:"text",label:"그다음 떠오르는 생각"},{id:"c",type:"text",label:"하나 더"}]},
 3:{title:"몸 훑어보기",sub:"내 기상 시간 정하기",breath:{name:"몸 훑어보기",sec:300,lines:["발끝에 주의를 둬요. 바닥에 닿는 느낌이 어떤가요?","종아리와 무릎으로 천천히 올라와요.","허벅지와 엉덩이, 앉아 있는 무게를 느껴요.","배가 숨에 따라 오르내리는 걸 느껴요.","어깨와 목. 힘이 들어가 있다면 조금만 풀어요.","턱과 이마의 힘을 풀어요.","몸 전체를 한 번에 느끼며 숨을 쉬어요."]},
@@ -333,6 +340,7 @@ function art(o){
   return '<div class="art '+(o.cls||'')+'"><div class="orbit" aria-hidden="true"></div><span class="mshadow" aria-hidden="true"></span><div class="drift" aria-hidden="true">'+blob(o.happy?'happy':'')+'</div>'+
     (o.a?'<div class="bubble a">'+o.a+'</div>':'')+
     (o.b?'<div class="bubble b'+(o.lime?' lime':'')+'"'+(o.status?' role="status"':'')+'>'+o.b+'</div>':'')+
+    (o.c?'<div class="bubble c">'+o.c+'</div>':'')+
     '<span class="star" aria-hidden="true">✳</span></div>';
 }
 function buddy(text,on){return '<div class="buddy'+(on?' on':'')+'"><span class="buddy-orb" aria-hidden="true"><i></i><i></i><b></b></span><span>'+text+'</span></div>';}
@@ -341,7 +349,7 @@ var WEEKPILL='<span class="pill">1주차 · 무료</span>';
 var QUIT='<button class="hbtn" data-act="quit">나가기</button>';
 
 /* ---------- onboarding: condition check in the one-question-per-screen format ---------- */
-function freshOb(){return {view:"check",q:0,who:[null,null,null,null,null],slot:null,started:false,seen:false,lock:false};}
+function freshOb(){return {view:"main",q:0,who:[null,null,null,null,null],slot:null,seen:false};}
 var ob=freshOb();
 function whoScore(){return ob.who.reduce(function(a,b){return a+(b||0);},0)*4;}
 function scaleOptions(i){
@@ -349,18 +357,18 @@ function scaleOptions(i){
   for(var v=5;v>=0;v--)h+=option("who",v,WHOSCALE[v],ob.who[i]===v,"",'data-i="'+i+'"');
   return h+'</div>';
 }
+function mainPage(){
+  show('<section class="hero"><h1>완벽하지 않아도<br><em>칸은 채워져요</em></h1><p class="sub">숨을 고르고, 머리를 비우고, 기본을 챙기는 하루 한 칸. 먼저 요즘 컨디션부터 1분만 살펴봐요.</p>'+
+    art({cls:"hero",a:"더 잘해야 하는데…",b:"이 정도면 괜찮나?",c:"1분만 해도 채운 날이에요"})+
+    '<ul class="checklist"><li>하루 한 칸, 보통 8분쯤 걸려요.</li><li>바쁜 날에는 1분만 해도 채운 날이에요.</li><li>빠진 날은 실패가 아니에요. 다음 칸이 그대로 기다려요.</li></ul>'+
+    '<p class="note">생활 습관을 돕는 웰니스 프로그램이며 의료 서비스가 아니에요.</p></section>',
+    {key:"main",tools:WEEKPILL,dock:'<button class="primary" data-act="ob-start">시작하기</button><p class="tiny">5문항 컨디션 체크 · 약 1분 · 결과 무료 · 가입 없이</p>'});
+}
 function onboard(){
+  if(ob.view==="main")return mainPage();
   if(ob.view==="result")return result();
   if(ob.view==="slot")return slotQ();
-  var i=ob.q;
-  if(i===0){
-    show('<div class="qtop"><span class="qlabel">시작 전 컨디션 체크</span><span>1 / 5</span></div>'+art({cls:"entry"})+
-      '<p class="eyebrow center">지난 2주 동안</p><h1 class="center">'+WHO[0]+'</h1><p class="sub center">얼마나 자주 그랬나요?</p>'+scaleOptions(0)+
-      '<div class="entry-footer"><p class="tiny">답을 고르면 바로 시작해요.</p><p class="meta">5문항 · 약 1분 · 결과 무료</p><p class="tiny">가입 없이 · 의료 서비스가 아닌 생활 습관 프로그램이에요</p></div>',
-      {key:"q0",tools:WEEKPILL});
-    return;
-  }
-  var has=ob.who[i]!==null;
+  var i=ob.q, has=ob.who[i]!==null;
   show('<div class="qtop"><button class="back" data-act="who-back">이전</button><span>'+(i+1)+' / 5</span></div><div class="progress"><div style="width:'+((i+1)*20)+'%"></div></div>'+
     '<p class="eyebrow">지난 2주 동안</p><h2 class="question">'+WHO[i]+'</h2><p class="sub">얼마나 자주 그랬나요?</p>'+scaleOptions(i)+
     buddy(has?"좋아요. 다음으로 넘어가요.":"천천히 골라도 괜찮아요.",has)+'<p class="tiny qhint">딱 맞는 답이 없다면, 더 가까운 쪽으로.</p>',
@@ -385,9 +393,9 @@ function result(){
 }
 function slotQ(){
   var h='<div class="qtop"><button class="back" data-act="slot-back">이전</button><span>마지막 하나</span></div><div class="progress"><div style="width:100%"></div></div>'+
-    '<p class="eyebrow">매일 할 자리</p><h2 class="question">하루 중 언제 할까요?</h2><div class="options">';
-  SLOTS.forEach(function(s,i){h+=option("slot",s,esc(s),ob.slot===s,"ABCD".charAt(i));});
-  h+='</div>'+buddy("이미 매일 하는 일 뒤에 붙이면 잊지 않아요. 나중에 바꿀 수 있어요.",!!ob.slot);
+    '<p class="eyebrow">매일 할 시간</p><h2 class="question">하루 중 언제 할까요?</h2><p class="sub">양치나 점심처럼 매일 하는 일 바로 다음으로 정해 두면 잊지 않아요.</p><div class="options">';
+  SLOTS.forEach(function(s,i){h+=option("slot",s,esc(SLOTWHEN[s]),ob.slot===s,"ABCD".charAt(i));});
+  h+='</div>'+buddy("나중에 언제든 바꿀 수 있어요.",!!ob.slot);
   show(h,{key:"slot",tools:WEEKPILL,dock:'<button class="primary" data-act="ob-done" '+(ob.slot?'':'disabled')+'>첫 칸 채우러 가기</button>'});
 }
 
@@ -460,7 +468,10 @@ function session(){
       D.fields.forEach(function(f){
         if(f.type==="choice"){h3+='<div class="field"><span class="label" id="l-'+f.id+'">'+f.label+'</span><div class="chips" role="group" aria-labelledby="l-'+f.id+'">';f.options.forEach(function(o){h3+='<button class="chip" data-act="choice" data-id="'+f.id+'" data-v="'+o+'" aria-pressed="'+(se.f[f.id]===o)+'">'+o+'</button>';});h3+='</div></div>';}
         else if(f.type==="textarea"){h3+='<div class="field"><label for="f-'+f.id+'">'+f.label+'</label><textarea id="f-'+f.id+'">'+esc(se.f[f.id]||"")+'</textarea></div>';}
-        else{h3+='<div class="field"><label for="f-'+f.id+'">'+f.label+'</label><input type="'+f.type+'" id="f-'+f.id+'" value="'+esc(se.f[f.id]||"")+'"></div>';}
+        else if(f.type==="pledge"){h3+='<div class="field"><span class="label">'+f.label+'</span><div class="script" id="pledge" style="margin-top:0" aria-live="polite">'+esc(pledge(se.f.place))+'</div></div>';}
+        else{h3+='<div class="field"><label for="f-'+f.id+'">'+f.label+'</label><input type="'+f.type+'" id="f-'+f.id+'" value="'+esc(se.f[f.id]||"")+'"'+(f.ph?' placeholder="'+esc(f.ph)+'"':'')+'>';
+          if(f.chips){h3+='<div class="chips" role="group" aria-label="자주 고르는 답">';f.chips.forEach(function(o){h3+='<button class="chip" data-act="fill" data-id="'+f.id+'" data-v="'+esc(o)+'" aria-pressed="'+(se.f[f.id]===o)+'">'+o+'</button>';});h3+='</div>';}
+          h3+='</div>';}
       });
       h3+='<p class="tiny" style="margin-top:14px">쓰기 어려우면 한 칸만 채워도, 비워 둬도 괜찮아요. 쓴 내용은 이 기기에만 저장돼요.</p></div>';}
     show(h3,{key:"activity",tools:QUIT,dock:NEXT});
@@ -482,6 +493,7 @@ function collect(){
   if(!se||se.step!=="activity")return;
   var els=app.querySelectorAll("input,textarea");
   for(var i=0;i<els.length;i++){se.f[els[i].id.replace("f-","")]=els[i].value;}
+  if(se.mode!=="min")DAYS[se.day].fields.forEach(function(f){if(f.type==="pledge")se.f[f.id]=pledge(se.f.place);});
   var all=Object.keys(se.f).map(function(k){return se.f[k];}).join(" ");
   se.crisis=CRISIS.test(all);
 }
@@ -507,20 +519,12 @@ function breathe(){
 root.addEventListener("click",function(e){
   var b=e.target.closest("[data-act]");if(!b||b.disabled)return;
   var a=b.dataset.act,v=b.dataset.v;
-  if(a==="who"){
-    if(ob.lock)return;
-    ob.who[+b.dataset.i]=+v;
-    if(!ob.started){ob.started=true;track("onboarding_start");}
-    onboard();
-    if(ob.q===0){ /* first screen: the answer itself starts the check */
-      ob.lock=true;
-      setTimeout(function(){ob.lock=false;if(ob.view==="check"&&ob.q===0){track("who5_step",{q:1});ob.q=1;onboard();}},240);
-    }
-  }
+  if(a==="ob-start"){track("onboarding_start");ob.view="check";ob.q=0;onboard();}
+  else if(a==="who"){ob.who[+b.dataset.i]=+v;onboard();}
   else if(a==="who-next"){if(ob.who[ob.q]===null)return;track("who5_step",{q:ob.q+1});if(ob.q<4){ob.q++;}else{track("who5_complete");ob.view="result";}onboard();}
-  else if(a==="who-back"){if(ob.q>0)ob.q--;onboard();}
+  else if(a==="who-back"){if(ob.q>0)ob.q--;else ob.view="main";onboard();}
   else if(a==="result-next"){track("result_cta_click");ob.view="slot";onboard();}
-  else if(a==="retake"){track("who5_retake");ob=freshOb();ob.started=true;onboard();}
+  else if(a==="retake"){track("who5_retake");ob=freshOb();ob.view="check";onboard();}
   else if(a==="share"){
     track("share_click");
     var url=location.origin+location.pathname+"?utm_source=share&utm_medium=result";
@@ -537,7 +541,7 @@ root.addEventListener("click",function(e){
   else if(a==="mood"){se.mood=+v;session();}
   else if(a==="energy"){se.energy=+v;session();}
   else if(a==="breathe"){breathe();}
-  else if(a==="choice"){collect();se.f[b.dataset.id]=v;session();}
+  else if(a==="choice"||a==="fill"){collect();se.f[b.dataset.id]=v;session();}
   else if(a==="basic"){se.basics[v]=!se.basics[v];session();}
   else if(a==="reslot"){S.slot=v;save();session();}
   else if(a==="next"){collect();var arr=stepsOf(se.mode);var p={day:se.day,mode:se.mode,step:se.step};if(se.step==="breath")p.finished_timer=!!se.breathDone;track("step_complete",p);se.step=arr[arr.indexOf(se.step)+1];session();}
@@ -552,6 +556,12 @@ root.addEventListener("click",function(e){
   else if(a==="reset"){document.getElementById("confirm").innerHTML='<p style="margin-top:10px">기록을 모두 지우고 처음으로 돌아갈까요?</p><div class="chips"><button class="chip" data-act="reset-yes">지우고 다시 시작</button><button class="chip" data-act="reset-no">취소</button></div>';}
   else if(a==="reset-no"){home();}
   else if(a==="reset-yes"){S=fresh();save();ob=freshOb();onboard();}
+});
+root.addEventListener("input",function(e){
+  var t=e.target;if(!t.id||t.id.indexOf("f-")!==0)return;
+  var id=t.id.slice(2),p=document.getElementById("pledge"),cs=app.querySelectorAll('[data-act="fill"][data-id="'+id+'"]');
+  if(p&&id==="place")p.textContent=pledge(t.value);
+  for(var i=0;i<cs.length;i++)cs[i].setAttribute("aria-pressed",String(cs[i].dataset.v===t.value));
 });
 if(S.onboarded)home();else onboard();
 })();
