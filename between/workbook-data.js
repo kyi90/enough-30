@@ -1,3 +1,4 @@
+window.workbookMeta={key:'boundary',title:'다정하게 선 긋기',label:'거절 미루기형',file:'다정하게_선긋기'};
 const workbookChapters=[
 {title:'거절을 잘하는 사람이 아니라,\n내 대답을 고르는 사람',kicker:'먼저 읽기',intro:'다정하게 선 긋기',blocks:[
 {kind:'text',text:'이 워크북은 관계를 끊거나 무조건 거절하는 연습이 아니에요. 할 수 있는 부탁에는 내 뜻으로 응하고, 어려운 부탁에는 감당할 수 있는 대답을 고르는 도구예요.'},

@@ -64,7 +64,8 @@
 - 선택지 순서는 문항마다 다르다. 답은 유형 번호(0 거절 미루기, 1 답장 붙잡기, 2 약속 과밀)로 저장한다.
 - 결과는 주 유형 + 보조 유형(2표 이상일 때) 조합 9가지와 유형별 비율(%)을 보여 준다. 동점은 마지막 문항의 답을 따른다.
 - 공유 링크는 `?from=<코드>`(예: `mb` = 주 답장 붙잡기, 보조 거절 미루기)를 단다. 받은 사람에게는 "친구는 ○○형" 안내가 뜨고, 풀고 나면 두 주 유형으로 "우리 사이의 온도" 카드가 나온다. 예전 `?result=boundary` 링크도 같은 방식으로 받는다.
-- 990원 버튼은 결제가 없는 관심 표시 버튼이다(`bt_checkout_click`). 전체 워크북(`workbook.html`)은 거절 미루기형만 있다.
+- 990원 버튼은 결제가 없는 관심 표시 버튼이다(`bt_checkout_click`). 전체 워크북은 세 유형 모두 `workbook.html?type=boundary|message|calendar`로 연다(본문은 `workbook-data.js`, `workbook-message.js`, `workbook-calendar.js`).
+- 30일 앱 표지는 `utm_source=between_test`와 `utm_content=<유형>`으로 들어오면 유형에 맞춘 안내 문장을 보여 준다.
 - GA4 ID는 상위 `config.js`를 같이 쓴다. `?test=1`이면 전송하지 않고 콘솔에 찍는다. 답변 내용은 보내지 않는다.
 
 | 이벤트 | 시점 |
