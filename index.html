@@ -409,6 +409,12 @@ function mainPage(){
     bubA="더 잘해야 하는데…";bubB="이 정도면 충분해요";
     sub="완벽하지 않아도 칸은 채워져요.<br>하루 한 칸, 1분만 해도 채운 날이에요.";
     pills=["1주차 7칸 무료","하루 1분부터","빠진 날은 쉼 카드로"];
+    /* arrivals from the 사이의 온도 test result: greet them with their type */
+    var from=new URLSearchParams(location.search), FROMTEST={boundary:["거절 미루기형","남 먼저 챙기느라 미뤄 둔 내 마음을"],message:["답장 붙잡기형","답장에 다 쓰던 마음을"],calendar:["약속 과밀형","약속 사이에 밀려난 내 시간을"]}[from.get("utm_content")];
+    if(from.get("utm_source")==="between_test"&&FROMTEST){
+      bubA="어서 와요!";
+      sub=FROMTEST[0]+"이라면, "+FROMTEST[1]+"<br>하루 몇 분씩 나에게 돌려줘요. 1분이면 충분해요.";
+    }
     dock='<button class="primary" data-act="go">'+(ob.started?"이어서 하기":"시작하기")+'</button><p class="tiny">컨디션 체크 5문항부터 · 약 1분 · 결과 무료</p>';
   }else{
     pills=["채운 날 "+doneCount()+"일","쉼 카드 "+st.restLeft+"장"];
