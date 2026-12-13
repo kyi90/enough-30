@@ -30,3 +30,17 @@
 .was{font-size:17px;color:#a49bb2;font-weight:500;margin-left:4px}
 .card-img{width:100%;border-radius:14px;display:block;box-shadow:0 6px 20px #2a1c4a1a}
 .pair-send{margin-top:16px;font-size:15px;padding:15px}
+.cover-main{padding-top:4px}
+.cover{text-align:center}
+.cover-pill{background:#fff;font-size:12px}
+.cover .art{margin:12px 0 6px}
+.cover-title{font-size:46px;line-height:1.15;letter-spacing:-2.4px;font-weight:900}
+.cover-title em{font-style:normal;color:var(--purple)}
+.cover-sub{font-size:15px;line-height:1.75;color:var(--muted);margin-top:14px}
+.cover .badge-row{justify-content:center;margin-top:18px}
+.cover .tiny{margin-top:12px}
+.cover .text-btn{font-size:13px;margin-top:4px}
+.cover .friend-banner{margin-bottom:4px}
+@media(max-height:740px){.cover .art{transform:scale(.8);transform-origin:top center;margin:4px 0 -44px}.cover-title{font-size:38px}.cover-sub{margin-top:8px}.cover .badge-row{margin-top:12px}}
+.cover .touch-hint{display:none}
+@media(max-height:700px){.cover .art{transform:scale(.68);margin:2px 0 -74px}.cover-title{font-size:34px}.cover .friend-banner{padding:8px 12px;font-size:13px}.cover .tiny{display:none}}
