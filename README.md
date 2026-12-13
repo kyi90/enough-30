@@ -54,3 +54,30 @@
 ## 유입 경로
 
 다른 페이지(예: 관계 테스트 결과)에서 넘어올 때는 링크에 `?utm_source=between_test&utm_medium=result` 같은 UTM을 붙인다. GA4가 자동으로 유입 경로를 기록한다. 결과 화면의 "친구에게 알리기"는 `?utm_source=share&utm_medium=result`를 붙인 주소를 공유한다.
+
+## 사이의 온도 (`between/`)
+
+무료 관계 취향 테스트. 30일 앱의 입구다. 주소: https://kyi90.github.io/enough-30/between/
+
+흐름: 첫 문항이 있는 표지 → 8문항(답 고르면 자동으로 다음) → 결과 → 친구 공유 / 결과 카드 저장 / 30일 앱 / 워크북 미리보기 → 990원 관심 버튼.
+
+- 선택지 순서는 문항마다 다르다. 답은 유형 번호(0 거절 미루기, 1 답장 붙잡기, 2 약속 과밀)로 저장한다.
+- 결과는 주 유형 + 보조 유형(2표 이상일 때) 조합 9가지와 유형별 비율(%)을 보여 준다. 동점은 마지막 문항의 답을 따른다.
+- 공유 링크는 `?from=<코드>`(예: `mb` = 주 답장 붙잡기, 보조 거절 미루기)를 단다. 받은 사람에게는 "친구는 ○○형" 안내가 뜨고, 풀고 나면 두 주 유형으로 "우리 사이의 온도" 카드가 나온다. 예전 `?result=boundary` 링크도 같은 방식으로 받는다.
+- 990원 버튼은 결제가 없는 관심 표시 버튼이다(`bt_checkout_click`). 전체 워크북(`workbook.html`)은 거절 미루기형만 있다.
+- GA4 ID는 상위 `config.js`를 같이 쓴다. `?test=1`이면 전송하지 않고 콘솔에 찍는다. 답변 내용은 보내지 않는다.
+
+| 이벤트 | 시점 |
+| --- | --- |
+| `bt_friend_landing` | 공유 링크로 들어옴 (`friend_type`) |
+| `bt_start` | 첫 문항에 답함 (`with_friend`) |
+| `bt_step` | 문항 통과 (`q` 1~8) |
+| `bt_complete` / `bt_result_seen` | 결과 계산 / 결과 화면 (`type`, `combo`) |
+| `bt_pair_result` | 친구 링크로 와서 결과가 나옴 (`pair`) |
+| `bt_share` | 공유 (`method` native/copy, `from` dock/card/pair) |
+| `bt_save_image` | 결과 카드 이미지 저장 |
+| `bt_to_enough30` | 30일 앱으로 이동 (`utm_source=between_test`) |
+| `bt_product_view` / `bt_workbook_tab` | 워크북 미리보기 / 탭 |
+| `bt_workbook_open` / `workbook_chapter` / `workbook_download` | 전체 워크북 |
+| `bt_checkout_click` | 990원 관심 버튼 |
+| `bt_retake` / `bt_about` | 다시 하기 / 안내 |
