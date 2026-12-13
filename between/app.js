@@ -47,7 +47,8 @@ const params=new URLSearchParams(location.search);
 const parseCode=c=>{if(!c||!/^[bmc]{1,2}$/.test(c))return null;const m=CODE.indexOf(c[0]),s=c[1]?CODE.indexOf(c[1]):-1;if(s===m)return null;return {main:m,sub:s}};
 let friend=parseCode(params.get('from'));
 if(!friend&&Object.hasOwn(types,params.get('result')||''))friend={main:KEYS.indexOf(params.get('result')),sub:-1};
-let state={screen:'home',step:0,answers:[],tab:0,res:null};
+let state={screen:'cover',step:0,answers:[],tab:0,res:null};
+const lastAnswers=()=>{try{const a=JSON.parse(localStorage.getItem('bt_last')||'null');return Array.isArray(a)&&a.length===N&&a.every(x=>x>=0&&x<3)?a:null}catch{return null}};
 let entryTimer,stepTimer;
 const main=document.getElementById('main');
 const nl=s=>s.replaceAll('\n','<br>');
@@ -76,7 +77,8 @@ function dock(label,action,note=''){return `<div class="dock"><button class="pri
 function render(){
  const r=state.res,t=r?types[KEYS[r.main]]:types.boundary;
  document.documentElement.style.setProperty('--result-color',t.color);let html='';
- if(state.screen==='home'){const ft=friend?types[KEYS[friend.main]]:null;html=`<section class="entry">${friend?`<div class="friend-banner">친구는 <b>${ft.label}</b>이 나왔어요.<br>나도 풀면 <b>우리 사이의 온도</b>가 나와요.</div>`:''}<div class="entry-label"><span>${friend?'친구가 보낸 테스트':'나의 관계 취향 찾기'}</span><span>1 / ${N}</span></div><div class="entry-character">${art()}</div><h1 class="entry-question">${nl(questions[0][0])}</h1><p class="entry-invite">나라면 어떻게 답할까?</p><div class="options entry-options" aria-label="첫 질문 답변">${optionButtons(0,'data-entry-answer')}</div><div class="entry-footer"><p class="entry-help" role="status">${state.answers[0]!==undefined?'고른 답으로 2번 질문에 이어가요.':'답을 고르면 바로 시작해요.'}</p><div class="entry-meta">${N}문항 · 약 2분 · 결과 무료</div><p class="tiny">재미로 보는 관계 취향 · 가입 없이</p></div></section>`}
+ if(state.screen==='cover'){const ft=friend?types[KEYS[friend.main]]:null;const last=lastAnswers();html=`<section class="cover">${friend?`<div class="friend-banner">친구는 <b>${ft.label}</b>이 나왔어요.<br>나도 풀면 <b>우리 사이의 온도</b>가 나와요.</div>`:'<span class="pill cover-pill">나의 관계 취향 찾기</span>'}${art()}<h1 class="cover-title">사이의<br><em>온도</em></h1><p class="cover-sub">일상 장면 ${N}개로 알아보는 나의 관계 취향.<br>친구에게 보내면 우리 사이 온도도 나와요.</p><div class="badge-row"><span class="pill">${N}문항 · 약 2분</span><span class="pill">결과 무료</span><span class="pill">친구와 온도 재기</span></div><p class="tiny">가입 없이 · 재미로 보는 관계 취향 · 의학적 검사가 아니에요</p>${last&&!friend?'<button class="text-btn" data-action="lastresult">지난 결과 다시 보기</button>':''}</section>${dock(friend?'나도 검사 시작하기':'검사 시작하기','begin','답변은 이 기기 안에서만 처리돼요')}`}
+ if(state.screen==='home'){html=`<section class="entry"><div class="entry-label"><span>${friend?'친구가 보낸 테스트':'나의 관계 취향 찾기'}</span><span>1 / ${N}</span></div><div class="entry-character">${art()}</div><h1 class="entry-question">${nl(questions[0][0])}</h1><p class="entry-invite">나라면 어떻게 답할까?</p><div class="options entry-options" aria-label="첫 질문 답변">${optionButtons(0,'data-entry-answer')}</div><div class="entry-footer"><p class="entry-help" role="status">${state.answers[0]!==undefined?'고른 답으로 2번 질문에 이어가요.':'답을 고르면 바로 시작해요.'}</p><div class="entry-meta">${N}문항 · 약 2분 · 결과 무료</div><p class="tiny">재미로 보는 관계 취향 · 가입 없이</p></div></section>`}
  if(state.screen==='quiz'){const q=questions[state.step];const last=state.step===N-1;html=`<div class="qtop"><button class="back" data-action="back">이전</button><span>${state.step+1} / ${N}</span></div><div class="progress" role="progressbar" aria-valuenow="${state.step+1}" aria-valuemin="0" aria-valuemax="${N}" aria-label="질문 진행"><div style="width:${(state.step+1)/N*100}%"></div></div><div class="eyebrow">IN YOUR EVERYDAY</div><h1 class="question" tabindex="-1">${nl(q[0])}</h1><div class="options">${optionButtons(state.step,'data-answer')}</div><div class="quiz-buddy ${state.answers[state.step]!==undefined?'has-answer':''}"><span class="buddy-orb" aria-hidden="true"><i></i><i></i><b></b></span><span>${state.answers[state.step]!==undefined?(last?'골랐어요. 아래에서 결과를 열어요.':'골랐어요. 다음 질문으로 넘어가요.'):'천천히 골라도 괜찮아요.'}</span></div><p class="tiny qhint">둘 다 비슷하다면, 최근의 나와 더 가까운 쪽으로.</p>${last?`<div class="dock"><button class="primary" data-action="next" ${state.answers[state.step]===undefined?'disabled':''}>내 결과 보기</button></div>`:''}`}
  if(state.screen==='result'){const c=combos[comboKey(r)];html=`<section class="result-intro"><span class="pill">${t.label}</span><h1>${nl(t.title)}</h1><p class="sub">${t.tag}</p>${art(true)}</section>
 ${friendCard()}
@@ -92,7 +94,7 @@ ${friendCard()}
  if(state.screen==='product'){html=`<button class="back" data-action="result">결과로 돌아가기</button><section class="section"><div class="eyebrow">A SMALL WORKBOOK FOR YOUR RELATIONSHIPS</div><h1 style="font-size:31px">이제, 내 말로<br>연습해볼 시간.</h1><p class="sub">${t.subtitle}</p><div class="mini-cover"><div class="cover-small">사이의 온도 · RELATIONSHIP WORKBOOK</div><h2>${t.workbook}</h2><div class="cover-flower">✳</div><div class="tiny">나를 지키며, 함께하는 작은 연습</div></div><span class="pill">${t.label}을 위한 구성 예시</span></section><section class="section"><h2>안쪽부터 살펴보세요.</h2><p class="bodycopy">아래는 실제로 읽어볼 수 있는 시안 샘플이에요.</p><div class="previewtabs" role="tablist" aria-label="워크북 샘플">${['내 기준 찾기','표현 연습','작은 실천'].map((s,i)=>`<button role="tab" aria-selected="${state.tab===i}" class="${state.tab===i?'active':''}" data-tab="${i}">${s}</button>`).join('')}</div><div class="sheet-paper" role="tabpanel">${preview(t)}</div><p class="sample-label">미리보기 ${state.tab+1} / 3</p></section>
 <div class="card"><h3>이 유형은 내용까지 채웠어요.</h3><p class="bodycopy">상황별 표현, 늦어진 일 다시 잇기, 7일 연습, 내 문장집까지. 지금은 무료로 전체를 열어 두었어요. 써 보고 990원 값을 하는지 알려 주세요.</p><a class="primary" href="workbook.html?type=${KEYS[r.main]}" data-track="workbook_open" style="display:block;text-align:center;text-decoration:none;margin-top:18px">워크북 전체 읽고 써보기</a></div>
 <div class="section"><div class="pill">오픈 기념가</div><div class="price">990원 <s class="was">9,900원</s> <small>1회 구매</small></div><p class="tiny">아직 판매 전이에요. 아래 버튼은 관심을 알려 주는 용도이고, 결제나 개인정보 입력은 없어요.</p></div>${dock('출시되면 990원에 받고 싶어요','checkout','결제 없음 · 관심 표시만 돼요')}`}
- main.className=state.screen==='home'?'entry-main':'';main.innerHTML=html;
+ main.className=state.screen==='home'?'entry-main':(state.screen==='cover'?'cover-main':'');main.innerHTML=html;
  window.RelationMotion?.sync();window.scrollTo({top:0,behavior:'instant'});
 }
 function preview(t){if(state.tab===0)return `<div class="card-label">01 · 내 마음 먼저 확인하기</div><h3>${t.context},<br>나는 무엇을 원했을까?</h3><p class="bodycopy">최근의 장면 하나를 떠올려보세요.<br>상대가 원한 것과 내가 원한 것을 따로 적어요.</p><p class="bodycopy">상대가 원했던 것</p><div class="writing-line"></div><p class="bodycopy">내가 원했던 것</p><div class="writing-line"></div><p class="bodycopy">지금 내가 가능한 범위</p><div class="writing-line"></div>`;
@@ -103,7 +105,7 @@ let previousFocus=null;
 function modal(title,body,withOk=true){previousFocus=document.activeElement;document.getElementById('modal-root').innerHTML=`<div class="modal-wrap"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" tabindex="-1"><button class="close" data-action="close" aria-label="닫기">×</button><h2 id="modal-title">${title}</h2>${body}${withOk?'<button class="primary" data-action="close">확인했어요</button>':''}</section></div>`;document.querySelector('.modal').focus();document.body.style.overflow='hidden'}
 function closeModal(){document.getElementById('modal-root').innerHTML='';document.body.style.overflow='';previousFocus?.focus()}
 
-function showResult(){state.res=score(state.answers);state.screen='result';try{sessionStorage.setItem('bt_last',JSON.stringify(state.answers))}catch{}
+function showResult(){state.res=score(state.answers);state.screen='result';try{localStorage.setItem('bt_last',JSON.stringify(state.answers))}catch{}
  track('bt_complete',{type:KEYS[state.res.main],combo:codeOf(state.res),with_friend:friend?1:0});
  if(friend)track('bt_pair_result',{pair:[friend.main,state.res.main].sort().join(''),friend_type:KEYS[friend.main]});
  render();track('bt_result_seen',{type:KEYS[state.res.main]})}
@@ -148,7 +150,9 @@ document.addEventListener('click',async e=>{
   if(step<N-1)stepTimer=setTimeout(()=>{if(state.screen==='quiz'&&state.step===step){track('bt_step',{q:step+1});state.step++;render()}},420);return}
  if(el.dataset.tab!==undefined){state.tab=Number(el.dataset.tab);track('bt_workbook_tab',{tab:state.tab+1});const y=window.scrollY;render();window.scrollTo(0,y);return}
  switch(el.dataset.action){
- case'home':clearTimeout(entryTimer);clearTimeout(stepTimer);state.screen='home';state.step=0;render();break;
+ case'home':clearTimeout(entryTimer);clearTimeout(stepTimer);state.screen='cover';state.step=0;render();break;
+ case'begin':track('bt_cover_start',{with_friend:friend?1:0});state.screen='home';state.step=0;render();break;
+ case'lastresult':{const a=lastAnswers();if(a){track('bt_last_result');state.answers=a;state.res=score(a);state.screen='result';render()}break;}
  case'start':clearTimeout(entryTimer);clearTimeout(stepTimer);track('bt_retake');state={screen:'home',step:0,answers:[],tab:0,res:null};render();break;
  case'back':clearTimeout(stepTimer);if(state.step>1)state.step--;else{state.screen='home';state.step=0}render();break;
  case'next':if(state.answers[state.step]===undefined)return;track('bt_step',{q:state.step+1});showResult();break;
@@ -164,6 +168,7 @@ document.addEventListener('click',async e=>{
 document.addEventListener('keydown',e=>{const dialog=document.querySelector('.modal');if(!dialog)return;if(e.key==='Escape')closeModal();if(e.key==='Tab'){const items=dialog.querySelectorAll('button,textarea,a');const first=items[0],last=items[items.length-1];if(e.shiftKey&&(document.activeElement===first||document.activeElement===dialog)){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||document.activeElement===dialog)){e.preventDefault();first.focus()}}});
 
 // Coming back from the workbook: reopen the last result in this tab.
-if(params.get('view')==='result'){try{const a=JSON.parse(sessionStorage.getItem('bt_last')||'null');if(Array.isArray(a)&&a.length===N){state.answers=a;state.res=score(a);state.screen='result'}}catch{}}
+if(params.get('view')==='result'){const a=lastAnswers();if(a){state.answers=a;state.res=score(a);state.screen='result'}}
 if(friend)track('bt_friend_landing',{friend_type:KEYS[friend.main]});
+track('bt_cover_view',{with_friend:friend?1:0});
 render();
